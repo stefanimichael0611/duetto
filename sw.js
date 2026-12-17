@@ -1,5 +1,5 @@
 // DuEttO Service Worker: holt immer die neueste Version, ohne Internet die gespeicherte.
-const CACHE = 'duetto-v1-0-0';
+const CACHE = 'duetto-v1-1-0';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

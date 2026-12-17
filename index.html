@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -12,6 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DuEttO">
 <title>DuEttO – See it. Hear it. Match it.</title>
+<meta name="claude:search" content="DuEttO ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Eule Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in bunter, dunkler Spielbrett-Optik.">
+
 <style>
   :root{
     --bg:#0f5661; --panel:#0a3a43; --line:#2c6b76; --text:#e8ebf0; --muted:#a8c5cb;
@@ -239,6 +242,76 @@
   .badge i{font-style:normal;font-size:1.2em}
   .badge small{font-weight:500;color:#cfe0d5;font-size:.8em}
   @keyframes badgeIn{0%{transform:scale(0) rotate(-15deg);opacity:0}100%{transform:none;opacity:1}}
+  /* ---------- Neu: Spielarten, Sterne, Album, Hörreise, Zeitjagd, Herzen, Lauschi-Ohr ---------- */
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 14px}
+  @container (max-width:700px){ .modes{grid-template-columns:1fr 1fr} }
+  .mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:16px;border:2px solid var(--line);
+    background:linear-gradient(160deg,#12606d,#072c33);color:var(--text);cursor:pointer;font:inherit;text-align:center;transition:transform .1s}
+  .mode:hover{border-color:var(--p1)} .mode:active{transform:scale(.97)}
+  .mode i{font-style:normal;font-size:clamp(30px,4cqi,46px);line-height:1}
+  .mode b{font-size:clamp(16px,2cqi,26px)}
+  .mode small{color:var(--muted);font-size:clamp(12px,1.4cqi,18px);line-height:1.25}
+  .mode.qs{border-color:var(--p0)} .mode.done small{color:#8ce05a}
+  .orline{font-size:clamp(15px,1.6cqi,22px)!important;color:#c9d2df!important;font-weight:600;margin:4px 0 0!important}
+  #hud{width:100%;max-width:1400px;padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:clamp(16px,1.6vw,26px)}
+  #hud:empty{display:none}
+  #hud .chip{padding:.3em .8em;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-weight:700}
+  #hud .chip.urgent{border-color:var(--bad);color:#ffb3b3;animation:blink2 .8s infinite}
+  @keyframes blink2{50%{opacity:.55}}
+  #jokerBtn{padding:.3em .9em;border-radius:999px;border:2px solid #ffd84a;background:#3a3410;color:#ffe680;font:inherit;font-weight:800;cursor:pointer}
+  #jokerBtn.armed{background:#ffd84a;color:#2a2200;animation:blink2 .8s infinite}
+  #jokerBtn:disabled{opacity:.4;cursor:default;animation:none}
+  .btn.peek{box-shadow:0 0 0 4px #ffd84a,0 0 24px #ffd84a}
+  .btn.tip{animation:tip .55s 5;box-shadow:0 0 0 5px #ffd84a,0 0 30px #ffd84a}
+  @keyframes tip{50%{transform:scale(1.15);filter:brightness(1.6)}}
+  .stars{text-align:center;font-size:clamp(44px,6vw,80px);line-height:1;margin:4px 0 8px;letter-spacing:.08em}
+  .stars:empty{display:none}
+  .stars span{display:inline-block;animation:starIn .6s cubic-bezier(.2,1.6,.4,1) backwards}
+  .stars .on{color:#ffd84a;text-shadow:0 0 18px #ffb300}
+  .stars .off{color:#2c6b76}
+  @keyframes starIn{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+  .reward{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#2b1d3f;border:1px solid #a98bff;font-size:clamp(16px,1.7vw,24px);line-height:1.4}
+  .reward:empty{display:none}
+  .journey .world{margin:14px 0 6px;display:flex;align-items:baseline;gap:.5em;font-size:clamp(20px,2.4vw,32px);font-weight:800}
+  .journey .world small{font-weight:600;color:var(--muted);font-size:.6em}
+  .stations{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .station{padding:12px 6px;border-radius:16px;border:2px solid var(--line);background:#072c33;color:var(--text);cursor:pointer;font:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:4px}
+  .station b{font-size:clamp(22px,2.6vw,34px)} .station small{color:var(--muted);font-size:clamp(11px,1.2vw,16px)}
+  .station .st{font-size:clamp(16px,1.8vw,24px);color:#ffd84a;letter-spacing:.05em}
+  .station.next{border-color:#ffd84a;box-shadow:0 0 16px rgba(255,216,74,.45)}
+  .station:disabled{opacity:.45;cursor:default}
+  .albumtop{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .albumtop .lauwear svg{width:clamp(110px,14vw,170px);height:auto;display:block;overflow:visible}
+  #albumLau .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+  .albumtop .info{flex:1;min-width:220px;font-size:clamp(16px,1.7vw,22px)}
+  .bar{height:14px;border-radius:8px;background:#072c33;border:1px solid var(--line);overflow:hidden;margin:6px 0 10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff8a3c)}
+  .wardrobe{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .wardrobe button{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#072c33;color:var(--text);font:inherit;font-size:.85em;cursor:pointer}
+  .wardrobe button.on{border-color:#ffd84a;background:#3a3410}
+  .wardrobe button:disabled{opacity:.45;cursor:default}
+  .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+  .bcell{border-radius:14px;border:2px solid var(--line);background:#072c33;padding:10px;text-align:center}
+  .bcell i{font-style:normal;font-size:34px;display:block}
+  .bcell b{display:block;font-size:15px;margin:4px 0 2px} .bcell small{color:var(--muted);font-size:12px;line-height:1.3;display:block}
+  .bcell.got{border-color:#ffd84a;background:#1d3a20}
+  .bcell .cnt{color:#ffd84a;font-weight:800;font-size:13px}
+  .bcell.miss i{filter:grayscale(1);opacity:.35}
+  .lauwear .acc{display:none}
+  .lauwear.w-cap .acc-cap,.lauwear.w-crown .acc-crown,.lauwear.w-glasses .acc-glasses,.lauwear.w-bow .acc-bow{display:inline}
+  .lauwear.w-gold .hp{fill:#ffd84a;stroke:#b8860b} .lauwear.w-gold .hpb{stroke:#ffd84a}
+  /* Anleitung „So geht's“ */
+  .sethead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .sethead h2{margin:0}
+  .helpbtn{font:inherit;font-weight:700;font-size:clamp(15px,1.7cqi,21px);padding:.5em 1em;border-radius:999px;border:2px solid #ffd84a;background:transparent;color:#ffd84a;cursor:pointer}
+  .helpbtn:hover,.helpbtn:focus-visible{background:#ffd84a;color:#10343b}
+  .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:8px 0 4px}
+  .hcard{border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.03)}
+  .hcard h3{margin:0 0 6px;font-size:clamp(18px,2cqi,24px)}
+  .hcard p,.hcard li{margin:4px 0;font-size:clamp(15px,1.55cqi,19px);color:#c9d2df;line-height:1.4}
+  .hcard ul{margin:4px 0;padding-left:1.2em}
+  .hcard b{color:#fff}
 </style>
 </head>
 <body>
@@ -248,15 +321,17 @@
 </header>
 <button id="appShare" type="button" aria-label="App teilen"><span aria-hidden="true">📤</span> App teilen</button>
 <div id="msg"></div>
+<div id="hud"></div>
 <div id="board"></div>
 <footer>
   <button id="newBtn">Neues Spiel</button>
   <button id="quitBtn">Spiel beenden</button>
   <button id="hintBtn">Text-Hilfe: aus</button>
+  <button id="helpBtn2">So geht's</button>
   <button class="shareOpen">Spiel teilen</button>
 </footer>
 
-<div id="lauschi" class="off" aria-live="polite">
+<div id="lauschi" class="off lauwear" aria-live="polite">
   <svg viewBox="0 0 100 112" aria-hidden="true"><g class="owl">
     <polygon points="20,34 27,8 40,27" fill="#6e4127"/><polygon points="80,34 73,8 60,27" fill="#6e4127"/>
     <ellipse class="wing wl" cx="17" cy="72" rx="9" ry="20" fill="#6e4127"/><ellipse class="wing wr" cx="83" cy="72" rx="9" ry="20" fill="#6e4127"/>
@@ -268,19 +343,33 @@
       <circle cx="38.5" cy="50.5" r="2" fill="#fff"/><circle cx="66.5" cy="50.5" r="2" fill="#fff"/></g>
     <rect class="lid" x="22" y="38" width="28" height="14" rx="3" fill="#8a5a3c"/><rect class="lid" x="50" y="38" width="28" height="14" rx="3" fill="#8a5a3c"/>
     <polygon points="45,62 55,62 50,71" fill="#f4a23c"/>
-    <path d="M14 56Q50 -8 86 56" stroke="#3cc8f5" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="6" y="46" width="13" height="22" rx="6" fill="#3cc8f5" stroke="#1d7fa3" stroke-width="1.5"/>
-    <rect x="81" y="46" width="13" height="22" rx="6" fill="#3cc8f5" stroke="#1d7fa3" stroke-width="1.5"/>
+    <path class="hpb" d="M14 56Q50 -8 86 56" stroke="#3cc8f5" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect class="hp" x="6" y="46" width="13" height="22" rx="6" fill="#3cc8f5" stroke="#1d7fa3" stroke-width="1.5"/>
+    <rect class="hp" x="81" y="46" width="13" height="22" rx="6" fill="#3cc8f5" stroke="#1d7fa3" stroke-width="1.5"/>
     <ellipse cx="40" cy="106" rx="7" ry="3.5" fill="#f4a23c"/><ellipse cx="60" cy="106" rx="7" ry="3.5" fill="#f4a23c"/>
+    <!-- Lauschis Schrank: wird mit gesammelten Sternen freigeschaltet -->
+    <g class="acc acc-bow"><polygon points="50,79 38,72 38,86" fill="#f05ab4"/><polygon points="50,79 62,72 62,86" fill="#f05ab4"/><circle cx="50" cy="79" r="3.2" fill="#b8327c"/></g>
+    <g class="acc acc-glasses"><rect x="22" y="44" width="27" height="15" rx="6" fill="#151515"/><rect x="51" y="44" width="27" height="15" rx="6" fill="#151515"/>
+      <rect x="48" y="48" width="4" height="2.5" fill="#151515"/><path d="M26 48h7M55 48h7" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/></g>
+    <g class="acc acc-cap"><polygon points="41,25 50,1 59,25" fill="#f05ab4" stroke="#b8327c" stroke-width="1"/><path d="M45 13L55 13M43 19L57 19" stroke="#ffd84a" stroke-width="2"/><circle cx="50" cy="2" r="3.6" fill="#ffd84a"/></g>
+    <g class="acc acc-crown"><path d="M35 25L35 10L42.5 17L50 6L57.5 17L65 10L65 25Z" fill="#ffd84a" stroke="#b8860b" stroke-width="1.2"/>
+      <circle cx="50" cy="19" r="2.4" fill="#f05ab4"/><circle cx="41" cy="21" r="1.8" fill="#3cc8f5"/><circle cx="59" cy="21" r="1.8" fill="#3cc8f5"/></g>
   </g></svg>
   <div class="bub" id="bub"></div>
 </div>
 
 <div class="overlay" id="setup">
   <div class="card big">
-    <h2><b class="c1">D</b>u<b class="c2">E</b>tt<b class="c3">O</b></h2>
+    <div class="sethead"><h2><b class="c1">D</b>u<b class="c2">E</b>tt<b class="c3">O</b></h2><button type="button" class="helpbtn" id="helpBtn">❓ So geht's</button></div>
     <p>Drück einen Knopf und hör genau hin. Dann such den zweiten Knopf, der dazugehört: den gleichen Klang oder bei Rechenaufgaben das passende Ergebnis. Bei einem Treffer bist du nochmal dran. Mehrere Treffer hintereinander bringen Extrapunkte.</p>
     <p class="daynote" id="dayNote"></p>
+    <div class="modes">
+      <button type="button" class="mode qs" id="qsBtn"><i>⚡</i><b>Schnellstart</b><small id="qsSub">wie beim letzten Mal</small></button>
+      <button type="button" class="mode" id="dailyBtn"><i>📅</i><b>Tages-Rätsel</b><small id="dailySub"></small></button>
+      <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Hörreise</b><small id="journeySub"></small></button>
+      <button type="button" class="mode" id="albumBtn"><i>📒</i><b>Album</b><small id="albumSub"></small></button>
+    </div>
+    <p class="orline">Oder dein eigenes Spiel einstellen:</p>
     <div class="cols"><div>
     <div class="row"><label>Spieler</label>
       <div class="seg" data-key="players"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
@@ -290,8 +379,11 @@
       <div class="seg" data-key="pairs"><button data-v="4">8</button><button data-v="8" class="on">16</button><button data-v="12">24</button><button data-v="16">32</button></div></div>
     <div class="row"><label>Eule Lauschi feuert an</label>
       <div class="seg" data-key="mascot"><button data-v="on" class="on">An</button><button data-v="off">Aus</button></div></div>
+    <div class="row"><label>Spielmodus</label>
+      <div class="seg" data-key="mode"><button data-v="classic" class="on">Klassisch</button><button data-v="time">⏱️ Zeitjagd</button><button data-v="hearts">❤️ Herzen</button></div>
+      <div class="note">Zeitjagd: Die Uhr läuft, jedes Paar bringt Extra-Sekunden, danach kommt ein größeres Feld. Herzen: 3 Fehlgriffe frei, danach hilft Lauschi.</div></div>
     <div class="row"><label>Inhalt (mehrere möglich)</label>
-      <div class="seg grid3" data-key="pools" data-multi="1"><button data-v="melody" class="on">Melodien</button><button data-v="noise">Geräusche</button><button data-v="math">Rechnen</button><button data-v="vehicle">Verkehrsmittel</button><button data-v="animal">Tiere</button><button data-v="own" id="ownToggle" disabled>Eigene (0)</button></div></div>
+      <div class="seg grid3" data-key="pools" data-multi="1"><button data-v="melody" class="on">Melodien</button><button data-v="noise">Geräusche</button><button data-v="math">Rechnen</button><button data-v="vehicle">Verkehrsmittel</button><button data-v="animal">Tiere</button><button data-v="soundpic">Ton ↔ Bild</button><button data-v="instr" id="instrToggle">Instrumente</button><button data-v="own" id="ownToggle" disabled>Eigene (0)</button></div></div>
     </div><div>
     <div class="row"><label>Namen und Zahlenraum (fürs Rechnen)</label>
       <div id="levels"></div>
@@ -313,11 +405,15 @@
 <div class="overlay hidden" id="end">
   <div class="card endcard">
     <h2 id="endTitle">Geschafft!</h2>
+    <div class="stars" id="endStars"></div>
     <p id="endSub"></p>
+    <div class="reward" id="endReward"></div>
     <div class="rec" id="endRec"></div>
     <ul class="rank" id="rank"></ul>
+    <button class="go" id="nextBtn" hidden>Weiter</button>
+    <button class="go" id="shareResBtn" hidden>📤 Ergebnis teilen</button>
     <button class="go" id="againBtn">Nochmal spielen</button>
-    <div class="endrow"><button id="setupBtn">Einstellungen ändern</button><button id="endQuitBtn">Spiel beenden</button></div>
+    <div class="endrow"><button id="mapBtn" hidden>🗺️ Zur Karte</button><button id="setupBtn">Einstellungen ändern</button><button id="endQuitBtn">Spiel beenden</button></div>
   </div>
 </div>
 
@@ -345,9 +441,68 @@
   </div>
 </div>
 
+<div class="overlay hidden" id="journey">
+  <div class="card big journey">
+    <h2>🗺️ Lauschis Hörreise</h2>
+    <p id="journeyInfo"></p>
+    <div id="journeyMap"></div>
+    <button class="go" id="journeyClose" type="button">Zurück</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="album">
+  <div class="card big">
+    <h2>📒 Album</h2>
+    <div class="albumtop"><div class="lauwear" id="albumLau"></div><div class="info" id="albumInfo"></div></div>
+    <div class="row"><label>Abzeichen</label><div class="bgrid" id="albumGrid"></div></div>
+    <button class="go" id="albumClose" type="button">Zurück</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="help">
+  <div class="card big" role="dialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">❓ So geht's</h2>
+    <p>Alles Wichtige auf einen Blick. Du findest diese Anleitung jederzeit wieder: oben im Startfenster und unten unter „So geht's“.</p>
+    <div class="hgrid">
+      <div class="hcard"><h3>🎧 Das Grundspiel</h3>
+        <p>Tippe einen Knopf an und hör genau hin. Dann such den zweiten Knopf, der dazugehört.</p>
+        <p>Bei einem <b>Treffer</b> bist du nochmal dran. Mehrere Treffer hintereinander bringen <b>Extrapunkte</b>. Bei einem Fehlgriff ist der nächste Spieler dran.</p></div>
+      <div class="hcard"><h3>🧩 Was gehört zusammen?</h3><ul>
+        <li><b>Melodien, Geräusche, Eigene:</b> der gleiche Klang</li>
+        <li><b>Tiere, Verkehrsmittel:</b> das gleiche Bild</li>
+        <li><b>Rechnen:</b> Aufgabe und Ergebnis</li>
+        <li><b>Ton ↔ Bild:</b> ein Geräusch und das passende Bild, z. B. Muh und 🐮</li>
+        <li><b>Instrumente:</b> die gleiche Melodie, aber auf einem anderen Instrument</li></ul></div>
+      <div class="hcard"><h3>⭐ Sterne</h3>
+        <p>Je weniger Versuche du brauchst, desto mehr Sterne gibt es: <b>unter 2 Versuche pro Paar ⭐⭐⭐</b>, <b>unter 3 ⭐⭐</b>, sonst ⭐.</p>
+        <p>In der Zeitjagd zählen die geschafften Runden, im Herzen-Modus, wie oft Lauschi helfen musste. Alle Sterne werden gesammelt.</p></div>
+      <div class="hcard"><h3>📅 Tages-Rätsel</h3>
+        <p>Jeden Tag ein neues Spielfeld, für alle gleich. Dein <b>erstes Spiel des Tages</b> zählt, danach kannst du üben.</p>
+        <p>Mit <b>„Ergebnis teilen“</b> schickst du deine Kästchen an die Familie (🟩 Treffer, ⬜ daneben). Wer braucht die wenigsten Versuche?</p></div>
+      <div class="hcard"><h3>🗺️ Lauschis Hörreise</h3>
+        <p>Vier Welten mit je vier Stationen: Bauernhof, Stadt, Konzertsaal und Weltall. Jede Station bringt bis zu 3 Sterne.</p>
+        <p>Schon <b>1 Stern öffnet die nächste Station</b>. Lauschi verrät zu Beginn, worum es geht.</p></div>
+      <div class="hcard"><h3>📒 Album und Lauschis Schrank</h3>
+        <p>Deine Abzeichen bleiben im Album. Graue zeigen dir, wie du sie bekommst.</p>
+        <p>Mit Sternen schaltest du frei: <span id="helpRewards"></span>. Im Album kannst du Lauschi an- und ausziehen.</p></div>
+      <div class="hcard"><h3>⏱️ ❤️ Spielmodi</h3><ul>
+        <li><b>Klassisch:</b> ganz in Ruhe.</li>
+        <li><b>Zeitjagd:</b> Die Uhr läuft, aber nicht, während ein Klang spielt. Jedes Paar bringt Extra-Sekunden. Ist das Feld leer, kommt ein größeres.</li>
+        <li><b>Herzen:</b> 3 Fehlgriffe sind frei. Danach zeigt Lauschi ein Paar und füllt die Herzen wieder auf.</li></ul></div>
+      <div class="hcard"><h3>👂 Lauschi-Ohr</h3>
+        <p>Einmal pro Spiel: Tippe oben auf <b>👂 Lauschi-Ohr</b> und dann auf einen Knopf. Du hörst ihn an, aber es <b>zählt nicht als Versuch</b> und du bleibst dran.</p></div>
+      <div class="hcard"><h3>💡 Noch ein paar Tipps</h3><ul>
+        <li><b>⚡ Schnellstart</b> spielt mit deinen letzten Einstellungen.</li>
+        <li><b>Text-Hilfe</b> unten schreibt die Namen der Klänge auf die Knöpfe.</li>
+        <li>Ton am Handy anmachen, sonst hörst du nichts.</li></ul></div>
+    </div>
+    <button class="go" id="helpClose" type="button">Los geht's!</button>
+  </div>
+</div>
+
 <script>
 // ---------- Einstellungen ----------
-const cfg = {players:2, pairs:8, pools:['melody'], levels:['20','100','40','60','40','60'], mathop:'plus', layout:'chess', clip:5, mascot:'on'};
+const cfg = {players:2, pairs:8, pools:['melody'], levels:['20','100','40','60','40','60'], mathop:'plus', layout:'chess', clip:5, mascot:'on', mode:'classic', sp:null};
 const LVKEYS=['20','40','60','80','100'], LVNAME=Object.fromEntries(LVKEYS.map(k=>[k,k]));
 // Spielernamen (werden im Browser gemerkt); leer = „Spieler 1“ bzw. „Du“
 cfg.names=['','','','','',''];
@@ -498,6 +653,7 @@ async function loadOwn(){
     own=(req.result||[]).map(x=>({name:x.name,data:x.data,audio:null}));
   }catch(e){}
   updOwn(false);
+  syncSetupUI();
 }
 async function saveOwn(items){ try{ const db=await idb(); const st=db.transaction(STORE,'readwrite').objectStore(STORE);
   items.forEach(it=>st.add({name:it.name,data:it.data})); }catch(e){} }
@@ -558,6 +714,7 @@ function chime(ok){
 function play(card){
   stopAll();
   if(card.kind==='pic') return sleep(1100);   // Bildpaare sind stumm: das Bild bleibt kurz sichtbar
+  if(card.kind==='snd') return playSnd(card.item);   // Ton-Seite eines Ton-Bild-Paars
   if(card.kind==='music') return playMusic(card.item);
   if(card.kind==='noise') return playNoise(card.item);
   if(card.kind==='own') return playOwn(card.item);
@@ -566,7 +723,9 @@ function play(card){
 }
 
 // ---------- Inhalte erzeugen ----------
-const rnd=n=>Math.floor(Math.random()*n);
+// Zufall: sonst Math.random; beim Tages-Rätsel ein fester Startwert, damit alle dasselbe Spielfeld bekommen
+let RNG=Math.random;
+const rnd=n=>Math.floor(RNG()*n);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
 function genMusic(n){
   const idx=shuffle([...MOTIFS.keys()]).slice(0,n); const off=rnd(6);
@@ -675,7 +834,7 @@ function confetti(n=120){
     if(k%3===0) d.style.borderRadius='50%';
     document.body.appendChild(d); setTimeout(()=>d.remove(),5200); }
 }
-function recKey(){ return 'zk_rec_'+cfg.pairs+'_'+cfg.pools.slice().sort().join('-'); }
+function recKey(){ const m=run.mode!=='classic'?'_'+run.mode:''; return 'zk_rec_'+(run.basePairs||cfg.pairs)+'_'+cfg.pools.slice().sort().join('-')+m; }
 function getRec(){ try{ return JSON.parse(localStorage.getItem(recKey()))||null; }catch(e){ return null; } }
 function setRec(r){ try{ localStorage.setItem(recKey(),JSON.stringify(r)); }catch(e){} }
 const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -708,7 +867,8 @@ let cols=8, rows=5, cards=[], first=null, lock=false, cur=0, scores=[], moves=[]
 let st=[], heard=new Set(), firstHeard=false, firstPairBy=-1;
 const board=document.getElementById('board'), msg=document.getElementById('msg');
 
-async function start(){
+// Spiel starten. keep=true: nächste Runde der Zeitjagd (Punkte, Zeit und Abzeichen-Zähler bleiben)
+async function start(keep){
   ensureAudio();
   const pools=cfg.pools.filter(p=>p!=='own'||own.length);
   if(pools.includes('own')){
@@ -716,22 +876,19 @@ async function start(){
     for(const it of own) if(!it.audio && !it.bad){ try{ it.audio=await ctx.decodeAudioData(it.data.slice(0)); }catch(e){ it.bad=true; } }
     document.getElementById('startBtn').textContent='Spiel starten';
   }
-  const ownOk=own.filter(x=>x.audio);
-  const caps={melody:MOTIFS.length, noise:NOISES.length, math:20, own:ownOk.length, vehicle:PICS.vehicle.length, animal:PICS.animal.length};
-  const alloc={melody:0,noise:0,math:0,own:0,vehicle:0,animal:0}; let left=cfg.pairs;
-  while(left>0){ let prog=false; for(const p of shuffle([...pools])){ if(left>0 && alloc[p]<caps[p]){ alloc[p]++; left--; prog=true; } } if(!prog) break; }
-  cards=[]; let pid=0;
-  genMusic(alloc.melody).forEach(it=>{ cards.push({pair:pid,kind:'music',item:it},{pair:pid,kind:'music',item:it}); pid++; });
-  shuffle([...NOISES.keys()]).slice(0,alloc.noise).forEach(n=>{ const it={n}; cards.push({pair:pid,kind:'noise',item:it},{pair:pid,kind:'noise',item:it}); pid++; });
-  shuffle([...ownOk]).slice(0,alloc.own).forEach(it=>{ cards.push({pair:pid,kind:'own',item:it},{pair:pid,kind:'own',item:it}); pid++; });
-  ['vehicle','animal'].forEach(k=>shuffle([...PICS[k]]).slice(0,alloc[k]).forEach(([e,name])=>{ const it={e,name}; cards.push({pair:pid,kind:'pic',item:it},{pair:pid,kind:'pic',item:it}); pid++; }));
-  genMath(alloc.math).forEach(it=>{ cards.push({pair:pid,kind:'q',item:it},{pair:pid,kind:'a',item:it}); pid++; });
-  shuffle(cards);
-  total=pid; found=0; first=null; lock=false; cur=0;
-  scores=Array(cfg.players).fill(0); moves=Array(cfg.players).fill(0);
-  points=Array(cfg.players).fill(0); bestStreak=Array(cfg.players).fill(0); streak=0;
-  st=Array.from({length:cfg.players},()=>({misses:0,missRun:0,comeback:false,memory:0,lucky:0,math:0,last:false,explored:new Set()}));
-  heard=new Set(); firstHeard=false; firstPairBy=-1;
+  if(!keep) newRun();
+  if(ctxMode.type==='daily') RNG=mulberry32(dailyInfo().seed);
+  const pid=buildDeck(cfg.pairs,pools);
+  RNG=Math.random;
+  total=pid; found=0; first=null; lock=false; peek=false;
+  if(!keep){
+    cur=0;
+    scores=Array(cfg.players).fill(0); moves=Array(cfg.players).fill(0);
+    points=Array(cfg.players).fill(0); bestStreak=Array(cfg.players).fill(0); streak=0;
+    st=Array.from({length:cfg.players},()=>({misses:0,missRun:0,comeback:false,memory:0,lucky:0,math:0,soundpic:0,instr:0,last:false,explored:new Set()}));
+    firstPairBy=-1;
+  } else st.forEach(S=>S.explored=new Set());
+  heard=new Set(); firstHeard=false;
   buildBoard();
   cards.forEach(c=>{ if(c.kind==='pic'){ c.base+=' pic'; c.el.className=c.base; c.el.setAttribute('aria-label',c.el.getAttribute('aria-label')+' (Bild)'); } });
   fitBoard();
@@ -740,9 +897,17 @@ async function start(){
   renderPlayers();
   say_msg((pid<cfg.pairs?`Mit der gewählten Auswahl sind nur ${pid} Paare möglich. `:'')+turnText());
   lau.classList.toggle('off',cfg.mascot!=='on'); lau.classList.remove('front'); fitBoard();
+  if(run.mode==='time') startTimer();
+  if(keep){ lauschi('party',`Runde ${run.round}! +${TUNE.time.clearBonus} Sekunden`,2600); return; }
   const days=bumpDays(), rec=getRec();
-  setTimeout(()=>lauschi('happy', rec ? `Rekord hier: ${rec.pts} Punkte. Knackt ihr ihn?`
-    : days>1 ? `Schon ${days} Tage in Folge! ${pick(L_HELLO)}` : pick(L_HELLO), 4200), 300);
+  setTimeout(()=>lauschi('happy', helloText(rec,days), 4200), 300);
+}
+function helloText(rec,days){
+  if(ctxMode.type==='daily') return `Tages-Rätsel Nr. ${dailyInfo().no}! Heute für alle gleich.`;
+  if(ctxMode.type==='journey'){ const S=STATIONS[ctxMode.idx]; return `${S.w.name}, Station ${ctxMode.idx+1}. ${S.s.hint||pick(L_HELLO)}`; }
+  if(run.mode==='time') return 'Zeitjagd! Jedes Paar bringt Extra-Sekunden.';
+  if(run.mode==='hearts') return `Du hast ${TUNE.hearts} Herzen. Sind sie weg, helfe ich dir!`;
+  return rec ? `Rekord hier: ${rec.pts} Punkte. Knackt ihr ihn?` : days>1 ? `Schon ${days} Tage in Folge! ${pick(L_HELLO)}` : pick(L_HELLO);
 }
 function turnText(){ return cfg.players>1 ? `${pname(cur)} ist dran.` : 'Finde alle Paare mit möglichst wenigen Versuchen.'; }
 function say_msg(t){ msg.textContent=t; }
@@ -754,10 +919,12 @@ function renderPlayers(){
       (cfg.players===1?`<span class="sub">· Versuche ${moves[0]}</span>`:'');
     box.appendChild(d);
   }
+  renderHud();
 }
 function label(c){
   if(c.kind==='pic') return c.item.e;
   if(!showHint) return '';
+  if(c.kind==='snd') return c.item.name;
   if(c.kind==='noise') return NOISES[c.item.n].name;
   if(c.kind==='own') return c.item.name.slice(0,16);
   if(c.kind==='music') return '♪';
@@ -917,6 +1084,7 @@ function moveFocus(key){
 async function press(i){
   ensureAudio();
   const c=cards[i]; if(lock||c.found) return;
+  if(peek){ usePeek(i); return; }   // Lauschi-Ohr: nur anhören, zählt nicht als Versuch
   c.lv=cfg.levels[cur];
   const who=cfg.players>1?`${esc(pname(cur))}: `:'';
   lookAt(c.el);
@@ -931,16 +1099,18 @@ async function press(i){
   if(cards[a].pair===c.pair){
     chime(true);
     [a,i].forEach(k=>{ cards[k].found=true; const el=cards[k].el; el.style.setProperty('--c',PCOL[cur]); setState(k,'found pop'); });
-    scores[cur]++; found++; streak++;
+    scores[cur]++; found++; streak++; run.log.push(1);
     { const S=st[cur]; if(secondHeard) S.memory++; if(!firstHeard&&!secondHeard) S.lucky++;
-      if(c.kind==='q'||c.kind==='a') S.math++; if(S.missRun>=3) S.comeback=true; S.missRun=0;
+      if(c.kind==='q'||c.kind==='a') S.math++; if(c.sp) S.soundpic++; if(c.instr) S.instr++;
+      if(S.missRun>=3) S.comeback=true; S.missRun=0;
       if(firstPairBy<0) firstPairBy=cur; if(found===total) S.last=true; }
     const gain=10*streak; points[cur]+=gain; bestStreak[cur]=Math.max(bestStreak[cur],streak);
     celebrate(cards[a].el,c.el,PCOL[cur],streak);
     floatPts(c.el,'+'+gain,PCOL[cur]);
+    if(run.mode==='time'){ run.timeLeft+=TUNE.time.perPair; updTime(); setTimeout(()=>floatPts(c.el,`+${TUNE.time.perPair} s`,'#fff'),380); }
     setTimeout(()=>{ const pl=document.querySelectorAll('#players .pl')[cur]; if(pl) pl.classList.add('pulse'); },0);
     renderPlayers();
-    if(found===total){ await sleep(900); finish(); return; }
+    if(found===total){ await sleep(900); if(run.mode==='time' && run.timeLeft>0){ nextRound(); return; } finish(); return; }
     const left=total-found, again=cfg.players>1?` ${pname(cur)} ist nochmal dran.`:'';
     if(streak>=2){ say_msg(`🔥 ${streak}er-Serie! +${gain} Punkte.`+again);
       lauschi(streak>=3?'party':'happy', streak>=3?`Wahnsinn, ${streak} in Folge!`:'Zwei in Folge! Weiter so!'); }
@@ -948,82 +1118,507 @@ async function press(i){
       lauschi('happy', left===1?'Nur noch ein Paar!':left===2?'Nur noch zwei Paare!':pick(L_HIT)); }
   } else {
     chime(false); setState(a,'bad'); setState(i,'bad');
-    const lost=streak; streak=0; st[cur].misses++; st[cur].missRun++;
+    const lost=streak; streak=0; st[cur].misses++; st[cur].missRun++; run.log.push(0);
+    if(run.mode==='hearts'){ run.hearts--; renderHud(); }
     lauschi('sad', lost>=3?`Schade, die ${lost}er-Serie ist vorbei. Toll war sie trotzdem!`:pick(L_MISS));
     await sleep(800);
     setState(a,''); setState(i,'');
     if(cfg.players>1) cur=(cur+1)%cfg.players;
     renderPlayers(); say_msg(cfg.players>1?`Leider nicht. ${turnText()}`:'Leider nicht, weiter geht’s.');
+    if(run.mode==='hearts' && run.hearts<=0) heartsHelp();
   }
   lock=false;
 }
 // Abzeichen: jeder Spieler bekommt mindestens eins, die wertvollsten zuerst (höchstens 4)
+// Alle Abzeichen eines Spielers, die wertvollsten zuerst (angezeigt werden höchstens 4, ins Album kommen alle)
 function badgesFor(p){
-  const S=st[p]||{explored:new Set()}, b=[], add=(i,n,d)=>b.push({i,n,d});
+  const S=st[p]||{explored:new Set()}, b=[], add=(id,d)=>{ const B=BADGE[id]; b.push({id,i:B.i,n:B.n,d}); };
   const maxExp=Math.max(...st.map(x=>x.explored.size));
-  if(S.last) add('🏁','Schlussakkord','letztes Paar');
-  if(bestStreak[p]>=5) add('🚀','Serien-Rakete',`${bestStreak[p]} in Folge`);
-  else if(bestStreak[p]>=3) add('🔥','Feuer-Serie',`${bestStreak[p]} in Folge`);
-  if(scores[p]>=2 && S.misses===0) add('🎯','Fehlerfrei','kein Fehlgriff');
-  if(S.memory>=2) add('🧠','Gedächtnis-Profi',`${S.memory}× wiedergefunden`);
-  else if(S.memory===1) add('🦉','Gut gemerkt','Stelle wiedergefunden');
-  if(S.comeback) add('💪','Nicht aufgegeben','nach 3 Fehlversuchen');
-  if(S.math>=2) add('➗','Rechen-Ass',`${S.math} Rechenpaare`);
-  if(S.lucky>=1) add('🍀','Glückspilz','auf Anhieb erwischt');
-  if(firstPairBy===p) add('🥇','Erster!','erstes Paar im Spiel');
-  if(cfg.players>1 && S.explored.size>=4 && S.explored.size===maxExp) add('🧭','Entdecker','die meisten Knöpfe');
-  if(!b.length) add(moves[p]>0?'👂':'⭐', moves[p]>0?'Gut zugehört':'Dabei gewesen', moves[p]>0?'fleißig gelauscht':'');
-  return b.slice(0,4);
+  if(S.last) add('last','letztes Paar');
+  if(bestStreak[p]>=5) add('rocket',`${bestStreak[p]} in Folge`);
+  else if(bestStreak[p]>=3) add('fire',`${bestStreak[p]} in Folge`);
+  if(scores[p]>=2 && S.misses===0) add('perfect','kein Fehlgriff');
+  if(S.memory>=2) add('brain',`${S.memory}× wiedergefunden`);
+  else if(S.memory===1) add('owl','Stelle wiedergefunden');
+  if(S.comeback) add('comeback','nach 3 Fehlversuchen');
+  if(S.math>=2) add('math',`${S.math} Rechenpaare`);
+  if(S.soundpic>=2) add('soundpic',`${S.soundpic} Ton-Bild-Paare`);
+  if(S.instr>=2) add('instr',`${S.instr} Instrumenten-Paare`);
+  if(S.lucky>=1) add('lucky','auf Anhieb erwischt');
+  if(firstPairBy===p) add('first','erstes Paar im Spiel');
+  if(cfg.players>1 && S.explored.size>=4 && S.explored.size===maxExp) add('explorer','die meisten Knöpfe');
+  if(!b.length){ if(moves[p]>0) add('listen','fleißig gelauscht'); else b.push({id:null,i:'⭐',n:'Dabei gewesen',d:''}); }
+  return b;
 }
-function badgeHtml(p,delay0){
-  return `<div class="badges">`+badgesFor(p).map((x,k)=>`<span class="badge" style="--c:${PCOL[p]};animation-delay:${(delay0+k*.18).toFixed(2)}s" title="${esc(x.d)}"><i>${x.i}</i>${esc(x.n)}${x.d?` <small>${esc(x.d)}</small>`:''}</span>`).join('')+`</div>`;
+function badgeHtml(list,col,delay0){
+  return `<div class="badges">`+list.map((x,k)=>`<span class="badge" style="--c:${col};animation-delay:${(delay0+k*.18).toFixed(2)}s" title="${esc(x.d)}"><i>${x.i}</i>${esc(x.n)}${x.d?` <small>${esc(x.d)}</small>`:''}</span>`).join('')+`</div>`;
 }
-function finish(early){
+function finish(early,reason){
+  stopTimer(); peek=false;
   const rank=document.getElementById('rank'); rank.innerHTML='';
   if(early){ stopAll(); first=null; lock=true; }
+  const timeout=reason==='timeout', done=!early, stars=done?calcStars():0;
   const recEl=document.getElementById('endRec'), old=getRec(), best=Math.max(...points), bp=points.indexOf(best);
   let isNew=false;
-  if(!early && best>0 && (!old || best>old.pts)){ isNew=true;
+  if(done && best>0 && (!old || best>old.pts)){ isNew=true;
     const d=new Date(); setRec({pts:best, who:cfg.players>1?pname(bp):((cfg.names[0]||'').trim()||'Solo'), date:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`}); }
   recEl.className='rec'+(isNew?' new':'');
   recEl.textContent = isNew ? `🏆 Neuer Rekord für dieses Spielfeld: ${best} Punkte!`
     : old ? `Rekord für dieses Spielfeld: ${old.pts} Punkte (${old.who}, ${old.date})` : '';
   recEl.style.display=recEl.textContent?'':'none';
   lau.classList.add('front');
-  if(!early){ confetti(isNew?180:90); lauschi('party', isNew?'Neuer Rekord! Hurra!':'Geschafft! Super gespielt!',5000); }
+  if(done && stars>0){ confetti(isNew||stars===3?180:90); lauschi('party', isNew?'Neuer Rekord! Hurra!':stars===3?'Drei Sterne! Wahnsinn!':'Geschafft! Super gespielt!',5000); }
+  else if(done) lauschi('sad','Knapp! Gleich nochmal, das schaffst du.',4000);
   else lauschi('', 'Bis gleich!',2500);
+  const title=document.getElementById('endTitle'), sub=document.getElementById('endSub');
+  const allPairs=scores.reduce((a,b)=>a+b,0), allMoves=moves.reduce((a,b)=>a+b,0);
   if(early && cfg.players===1){
-    document.getElementById('endTitle').textContent='Spiel beendet';
-    document.getElementById('endSub').textContent=`${points[0]} Punkte, ${found} von ${total} Paaren gefunden, ${moves[0]} Versuche.`;
+    title.textContent='Spiel beendet';
+    sub.textContent=`${points[0]} Punkte, ${found} von ${total} Paaren gefunden, ${moves[0]} Versuche.`;
+  } else if(cfg.players===1 && run.mode==='time'){
+    title.textContent= stars>0 ? '⏱️ Zeit um – stark gejagt!' : '⏱️ Zeit abgelaufen!';
+    sub.textContent=`Runde ${run.round} erreicht · ${allPairs} Paare · ${moves[0]} Versuche · ${points[0]} Punkte.`;
   } else if(cfg.players===1){
-    let bestTry=null; const key='fs_best_'+cfg.pairs+'_'+cfg.pools.slice().sort().join('-')+(cfg.pools.includes('math')?'_'+cfg.mathop+cfg.levels[0]:'');
-    try{ bestTry=Number(localStorage.getItem(key))||null; if(!bestTry||moves[0]<bestTry) localStorage.setItem(key,moves[0]); }catch(e){}
-    document.getElementById('endTitle').textContent='Alle Paare gefunden!';
-    document.getElementById('endSub').textContent=`${points[0]} Punkte · ${moves[0]} Versuche für ${total} Paare · beste Serie ${bestStreak[0]}.`+(bestTry?` Wenigste Versuche bisher: ${bestTry}.`:'');
+    let bestTry=null;
+    if(ctxMode.type==='free' && run.mode==='classic'){ const key='fs_best_'+cfg.pairs+'_'+cfg.pools.slice().sort().join('-')+(cfg.pools.includes('math')?'_'+cfg.mathop+cfg.levels[0]:'');
+      try{ bestTry=Number(localStorage.getItem(key))||null; if(!bestTry||moves[0]<bestTry) localStorage.setItem(key,moves[0]); }catch(e){} }
+    title.textContent='Alle Paare gefunden!';
+    sub.textContent=`${points[0]} Punkte · ${moves[0]} Versuche für ${total} Paare · beste Serie ${bestStreak[0]}.`+(bestTry?` Wenigste Versuche bisher: ${bestTry}.`:'')
+      +(run.mode==='hearts'?(run.refills?` Lauschi hat ${run.refills}× geholfen.`:' Ohne Lauschis Hilfe!'):'');
   }
   if(cfg.players===1){ const li=document.createElement('li');
-    li.innerHTML=`<span style="color:${PCOL[0]}">Deine Abzeichen</span>`+badgeHtml(0,.4); rank.appendChild(li); }
+    li.innerHTML=`<span style="color:${PCOL[0]}">Deine Abzeichen</span>`+badgeHtml(badgesFor(0).slice(0,4),PCOL[0],.4); rank.appendChild(li); }
   else {
     const order=[...scores.keys()].sort((x,y)=>points[y]-points[x]||scores[y]-scores[x]);
     const top=order[0], winners=order.filter(p=>points[p]===points[top]&&scores[p]===scores[top]);
-    document.getElementById('endTitle').textContent = early
+    title.textContent = early
       ? (winners.length>1?'Spiel beendet – Gleichstand':`Spiel beendet – ${pname(winners[0])} vorn`)
       : (winners.length>1?'Unentschieden!':`${pname(winners[0])} gewinnt!`);
-    document.getElementById('endSub').textContent= early ? `Zwischenstand nach ${found} von ${total} Paaren:` : 'Endstand:';
+    sub.textContent= early ? `Zwischenstand nach ${found} von ${total} Paaren:`
+      : run.mode==='time' ? `Runde ${run.round} erreicht · ${allPairs} Paare · ${allMoves} Versuche. Endstand:` : 'Endstand:';
     order.forEach(p=>{ const li=document.createElement('li');
-      li.innerHTML=`<span style="color:${PCOL[p]}">${esc(pname(p))}</span><span><b>${points[p]} Punkte</b> <small>· ${scores[p]} ${scores[p]===1?'Paar':'Paare'} · beste Serie ${bestStreak[p]}</small></span>`+badgeHtml(p,.4+rank.children.length*.35); rank.appendChild(li); });
+      li.innerHTML=`<span style="color:${PCOL[p]}">${esc(pname(p))}</span><span><b>${points[p]} Punkte</b> <small>· ${scores[p]} ${scores[p]===1?'Paar':'Paare'} · beste Serie ${bestStreak[p]}</small></span>`+badgeHtml(badgesFor(p).slice(0,4),PCOL[p],.4+rank.children.length*.35); rank.appendChild(li); });
   }
+  // Sterne, Belohnungen, Album, Tages-Rätsel und Hörreise
+  document.getElementById('endStars').innerHTML = done ? starsHtml(stars) : '';
+  const extra = done ? afterGame(stars) : {lines:[],team:[]};
+  document.getElementById('endReward').innerHTML = extra.lines.map(esc).join('<br>');
+  if(extra.team.length){ const li=document.createElement('li');
+    li.innerHTML=`<span style="color:#ffd84a">Extra-Abzeichen</span>`+badgeHtml(extra.team.map(id=>({id,i:BADGE[id].i,n:BADGE[id].n,d:''})),'#ffd84a',.9); rank.appendChild(li); }
+  const jIdx=ctxMode.type==='journey'?ctxMode.idx:-1, nb=document.getElementById('nextBtn');
+  nb.hidden=!(jIdx>=0 && stars>0 && jIdx<STATIONS.length-1);
+  if(!nb.hidden) nb.textContent=`Weiter: Station ${jIdx+2} ${STATIONS[jIdx+1].w.icon} ▶`;
+  document.getElementById('mapBtn').hidden = jIdx<0;
+  const sv=getDaily();
+  document.getElementById('shareResBtn').hidden = !(ctxMode.type==='daily' && sv && sv.date===dailyInfo().key);
+  document.getElementById('againBtn').textContent = ctxMode.type==='daily' ? 'Nochmal üben' : 'Nochmal spielen';
   document.getElementById('end').classList.remove('hidden');
   placeLauschi();
 }
 
-document.getElementById('startBtn').onclick=start;
+// =====================================================================================
+// Neu: Spielarten (Tages-Rätsel, Hörreise, Zeitjagd, Herzen), Sterne, Album, Lauschis Schrank,
+// Ton-Bild-Paare, Instrumenten-Paare und der Lauschi-Ohr-Joker
+// =====================================================================================
+
+// Alle Stellschrauben der neuen Spielarten an einer Stelle
+const TUNE={
+  stars:[1.9,2.8],   // Klassisch: höchstens so viele Versuche pro Paar für 3 bzw. 2 Sterne, sonst 1 Stern
+  hearts:3,          // Herzen-Modus: Fehlgriffe, bevor Lauschi hilft
+  jokers:1,          // Lauschi-Ohr: pro Spieler und Spiel
+  tipMs:2600,        // so lange leuchtet Lauschis Tipp
+  time:{start:20, perPairStart:5, perPair:5, clearBonus:10, growPairs:2, maxPairs:16},   // Zeitjagd, alles in Sekunden bzw. Paaren
+  dailyStart:'2026-01-01',   // Tages-Rätsel Nr. 1
+  // Belohnungen nach gesammelten Sternen
+  rewards:[ {at:3,id:'cap',n:'Partyhut',slot:'head'}, {at:8,id:'instr',n:'Klangpaket „Instrumente“',pool:true},
+    {at:15,id:'bow',n:'Fliege'}, {at:25,id:'glasses',n:'Sonnenbrille'}, {at:40,id:'crown',n:'Krone',slot:'head'}, {at:60,id:'gold',n:'Goldene Kopfhörer'} ]
+};
+const ls={ get(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:v; }catch(e){ return def; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+const clone=o=>JSON.parse(JSON.stringify(o));
+// Fester Zufall für das Tages-Rätsel
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ---------- Ton-Bild-Paare: ein Knopf macht das Geräusch, der andere zeigt das Bild ----------
+function voice(type,f1,f2,t,d,o,vol,lp,opt={}){
+  const os=ctx.createOscillator(), fl=ctx.createBiquadFilter(), g=ctx.createGain(), tg=ctx.createGain();
+  os.type=type; os.frequency.setValueAtTime(f1,t); if(f2) os.frequency.exponentialRampToValueAtTime(f2,t+d);
+  fl.type=opt.bp?'bandpass':'lowpass'; fl.frequency.value=opt.bp||lp||2000; if(opt.q) fl.Q.value=opt.q;
+  const a=opt.att||.04;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+a); g.gain.setValueAtTime(vol,t+Math.max(a,d*.75)); g.gain.linearRampToValueAtTime(0,t+d);
+  os.connect(fl); fl.connect(tg); tg.connect(g); g.connect(o);
+  const lfos=[];
+  if(opt.trem){ const l=ctx.createOscillator(), lg=ctx.createGain(); l.frequency.value=opt.trem[0]; lg.gain.value=opt.trem[1]; tg.gain.value=1-opt.trem[1]; l.connect(lg); lg.connect(tg.gain); lfos.push(l); }
+  if(opt.vib){ const l=ctx.createOscillator(), lg=ctx.createGain(); l.frequency.value=opt.vib[0]; lg.gain.value=opt.vib[1]; l.connect(lg); lg.connect(os.frequency); lfos.push(l); }
+  os.start(t); os.stop(t+d+.05); lfos.forEach(l=>{ l.start(t); l.stop(t+d+.05); });
+  return os;
+}
+// g: Gruppe (für die Hörreise), clash: ein Geräusch, das zu ähnlich klingt und dann nicht im selben Spiel vorkommt
+const SOUNDPICS=[
+  {g:'animal',e:'🐮',name:'Kuh',fn:(t,o)=>{ voice('sawtooth',125,98,t,1.3,o,.4,650,{att:.12}); voice('sawtooth',250,196,t,1.3,o,.08,900,{att:.12}); return 1.5; }},
+  {g:'animal',e:'🐶',name:'Hund',fn:(t,o)=>{ [0,.38].forEach(s=>{ voice('sawtooth',330,170,t+s,.17,o,.4,1600,{att:.01}); nburst(t+s,.12,o,'bandpass',900,.25,2); }); return .9; }},
+  {g:'animal',e:'🐱',name:'Katze',fn:(t,o)=>{ const os=voice('triangle',500,0,t,.85,o,.3,2500,{vib:[6,8],att:.08});
+    os.frequency.setValueAtTime(500,t); os.frequency.linearRampToValueAtTime(820,t+.3); os.frequency.linearRampToValueAtTime(450,t+.85); return 1.0; }},
+  {g:'animal',e:'🐔',name:'Huhn',fn:(t,o)=>{ [0,.16,.32].forEach(s=>voice('square',760,640,t+s,.09,o,.12,0,{bp:1300,q:2,att:.005})); voice('square',900,700,t+.52,.3,o,.13,0,{bp:1300,q:2,att:.01}); return 1.0; }},
+  {g:'animal',e:'🦆',name:'Ente',fn:(t,o)=>{ [0,.28,.56].forEach(s=>voice('sawtooth',260,230,t+s,.2,o,.35,0,{bp:1100,q:4,att:.01})); return 1.0; }},
+  {g:'animal',e:'🐑',name:'Schaf',fn:(t,o)=>{ voice('sawtooth',380,340,t,1.0,o,.35,0,{bp:950,q:2,trem:[7,.45],att:.06}); return 1.2; }},
+  {g:'animal',e:'🐸',name:'Frosch',fn:(t,o)=>{ [0,.5].forEach(s=>voice('square',95,80,t+s,.35,o,.25,700,{trem:[28,.5],att:.01})); return 1.0; }},
+  {g:'animal',e:'🐝',name:'Biene',fn:(t,o)=>{ voice('sawtooth',230,0,t,1.3,o,.18,1400,{vib:[3,18],trem:[40,.3]}); return 1.4; }},
+  {g:'vehicle',e:'🚒',name:'Feuerwehr',clash:'Sirene',fn:(t,o)=>{ for(let k=0;k<4;k++) tone('triangle',k%2?587:440,t+k*.45,.43,o,.18); return 1.9; }},
+  {g:'vehicle',e:'🚂',name:'Lokomotive',fn:(t,o)=>{ for(let k=0;k<4;k++) nburst(t+k*.24,.16,o,'bandpass',700,.6,1.5); tone('sine',880,t+1.05,.6,o,.12); tone('sine',1109,t+1.05,.6,o,.1); return 1.8; }},
+  {g:'vehicle',e:'🚲',name:'Fahrrad',fn:(t,o)=>{ [0,.32].forEach(s=>{ for(let k=0;k<3;k++) note('bell',2350,t+s+k*.05,.05,o); }); return 1.4; }},
+  {g:'vehicle',e:'🚁',name:'Hubschrauber',fn:(t,o)=>{ for(let k=0;k<20;k++) nburst(t+k*.075,.06,o,'lowpass',380,.9); return 1.6; }},
+  {g:'vehicle',e:'🚢',name:'Schiff',fn:(t,o)=>{ voice('sawtooth',98,0,t,1.4,o,.35,480,{att:.15}); voice('sawtooth',147,0,t,1.4,o,.2,480,{att:.15}); return 1.6; }},
+  {g:'vehicle',e:'🚗',name:'Auto',clash:'Hupe',fn:(t,o)=>{ [0,.32].forEach(s=>{ tone('square',415,t+s,.22,o,.07); tone('square',523,t+s,.22,o,.07); }); return .8; }},
+  {g:'vehicle',e:'🚀',name:'Rakete',fn:(t,o)=>{ nburst(t,1.5,o,'lowpass',200,.7,1,4000); voice('sine',70,380,t,1.5,o,.35,800,{att:.2}); return 1.7; }},
+];
+function playSnd(item){ const out=newOut(); const d=item.fn(ctx.currentTime+.03,out); return sleep(d*1000+200); }
+
+// ---------- Knöpfe für ein Spiel zusammenstellen ----------
+// Melodien und Instrumenten-Paare teilen sich die Melodien, damit keine Melodie doppelt vorkommt.
+// Ton-Bild-Paare nehmen ihr Bild aus den Bildpaaren heraus, damit z. B. die Kuh nicht zweimal als Bild auftaucht.
+function buildDeck(want,pools){
+  const ownOk=own.filter(x=>x.audio), spList=SOUNDPICS.filter(s=>!cfg.sp||s.g===cfg.sp);
+  const caps={melody:MOTIFS.length, instr:10, noise:NOISES.length, math:20, own:ownOk.length, vehicle:PICS.vehicle.length, animal:PICS.animal.length, soundpic:spList.length};
+  const alloc=Object.fromEntries(Object.keys(caps).map(k=>[k,0])); let left=want;
+  while(left>0){ let prog=false; for(const p of shuffle([...pools])){ if(left>0 && caps[p]!=null && alloc[p]<caps[p]){ alloc[p]++; left--; prog=true; } } if(!prog) break; }
+  cards=[]; let pid=0;
+  const add=(a,b)=>{ a.pair=b.pair=pid++; cards.push(a,b); };
+  const motifs=shuffle([...MOTIFS.keys()]), off=rnd(6);
+  motifs.slice(0,alloc.melody).forEach((m,i)=>{ const it={motif:m, inst:INSTR[(i+off)%INSTR.length], base:BASES[(m+off)%BASES.length]}; add({kind:'music',item:it},{kind:'music',item:it}); });
+  motifs.slice(alloc.melody,alloc.melody+alloc.instr).forEach(m=>{ const base=BASES[(m+off)%BASES.length], x=rnd(INSTR.length), y=(x+1+rnd(INSTR.length-1))%INSTR.length;
+    add({kind:'music',instr:true,item:{motif:m,inst:INSTR[x],base}},{kind:'music',instr:true,item:{motif:m,inst:INSTR[y],base}}); });
+  const sps=shuffle([...spList]).slice(0,alloc.soundpic), clash=new Set(sps.map(s=>s.clash).filter(Boolean)), usedE=new Set(sps.map(s=>s.e));
+  shuffle([...NOISES.keys()].filter(n=>!clash.has(NOISES[n].name))).slice(0,alloc.noise).forEach(n=>{ const it={n}; add({kind:'noise',item:it},{kind:'noise',item:it}); });
+  shuffle([...ownOk]).slice(0,alloc.own).forEach(it=>add({kind:'own',item:it},{kind:'own',item:it}));
+  ['vehicle','animal'].forEach(k=>shuffle(PICS[k].filter(([e])=>!usedE.has(e))).slice(0,alloc[k]).forEach(([e,name])=>{ const it={e,name}; add({kind:'pic',item:it},{kind:'pic',item:it}); }));
+  sps.forEach(s=>add({kind:'snd',sp:true,item:s},{kind:'pic',sp:true,item:{e:s.e,name:s.name}}));
+  genMath(alloc.math).forEach(it=>add({kind:'q',item:it},{kind:'a',item:it}));
+  shuffle(cards);
+  return pid;
+}
+
+// ---------- Spielstand der laufenden Partie ----------
+let run={mode:'classic',basePairs:0,round:1,timeLeft:0,hearts:0,refills:0,log:[]}, runCfg=null, jokers=[], peek=false;
+let ctxMode={type:'free'}, freeCfg=null;
+function newRun(){
+  runCfg=clone(cfg);
+  run={mode:cfg.mode||'classic', basePairs:cfg.pairs, round:1, timeLeft:TUNE.time.start+TUNE.time.perPairStart*cfg.pairs,
+    hearts:TUNE.hearts, refills:0, log:[]};
+  jokers=Array(cfg.players).fill(TUNE.jokers); peek=false;
+}
+function calcStars(){
+  if(run.mode==='time'){ const cleared=run.round-1; return cleared>=2?3 : cleared===1?2 : found>=Math.ceil(total/2)?1:0; }
+  if(run.mode==='hearts') return run.refills===0?3 : run.refills===1?2 : 1;
+  const r=moves.reduce((a,b)=>a+b,0)/Math.max(1,total);
+  return r<=TUNE.stars[0]?3 : r<=TUNE.stars[1]?2 : 1;
+}
+function starsHtml(n){ return `<span class="sr" style="position:absolute;left:-9999px">${n} von 3 Sternen</span>`+[0,1,2].map(k=>`<span class="${k<n?'on':'off'}" aria-hidden="true" style="animation-delay:${(.3+k*.25).toFixed(2)}s">★</span>`).join(''); }
+
+// ---------- Anzeige über dem Spielfeld: Uhr, Herzen, Joker ----------
+function renderHud(){
+  const h=document.getElementById('hud'); if(!cards.length){ h.innerHTML=''; return; }
+  const parts=[];
+  if(ctxMode.type==='daily') parts.push(`<span class="chip">📅 Tages-Rätsel Nr. ${dailyInfo().no}</span>`);
+  if(ctxMode.type==='journey'){ const S=STATIONS[ctxMode.idx]; parts.push(`<span class="chip">${S.w.icon} ${esc(S.w.name)} · Station ${ctxMode.idx+1}</span>`); }
+  if(run.mode==='time') parts.push(`<span class="chip" id="hudTime"></span><span class="chip">Runde ${run.round}</span>`);
+  if(run.mode==='hearts') parts.push(`<span class="chip" aria-label="${run.hearts} Herzen">${'❤️'.repeat(Math.max(0,run.hearts))}${'🤍'.repeat(Math.max(0,TUNE.hearts-run.hearts))}</span>`);
+  const j=jokers[cur]||0;
+  parts.push(`<button type="button" id="jokerBtn" class="${peek?'armed':''}" ${j>0?'':'disabled'} title="Einen Knopf anhören, ohne dass es als Versuch zählt">👂 Lauschi-Ohr${j>0?` ×${j}`:' (verbraucht)'}</button>`);
+  h.innerHTML=parts.join('');
+  document.getElementById('jokerBtn').onclick=toggleJoker;
+  updTime();
+}
+function toggleJoker(){
+  if(lock||!cards.length||(jokers[cur]||0)<1) return;
+  peek=!peek; renderHud();
+  if(peek){ say_msg('👂 Lauschi-Ohr: Tippe auf einen Knopf, um ihn anzuhören. Das zählt nicht als Versuch.'); lauschi('happy','Psst! Ich leih dir meine Ohren.'); }
+  else say_msg(turnText());
+}
+async function usePeek(i){
+  const c=cards[i]; peek=false; jokers[cur]--; heard.add(i); st[cur].explored.add(i);
+  lock=true; c.el.className=(c.base||'btn')+' open peek'; c.el.textContent=label(c); lookAt(c.el);
+  if(cfg.layout!=='plain') msg.innerHTML=`👂 ${coordHtml(i)} angehört, das zählt nicht als Versuch.`; else say_msg('👂 Angehört, das zählt nicht als Versuch.');
+  await play(c); await sleep(250);
+  setState(i, i===first?'blink':''); lock=false; renderHud();
+  if(first!==null && cfg.layout!=='plain') msg.innerHTML=`${cfg.players>1?esc(pname(cur))+': ':''}${coordHtml(first)} … und?`;
+}
+// Herzen-Modus: sind alle Herzen weg, zeigt Lauschi ein Paar und füllt die Herzen wieder auf
+function heartsHelp(){
+  run.refills++; run.hearts=TUNE.hearts; renderHud();
+  const groups={}; cards.forEach((c,i)=>{ if(!c.found) (groups[c.pair]=groups[c.pair]||[]).push(i); });
+  const list=Object.values(groups).filter(p=>p.length===2), best=list.find(p=>p.some(i=>heard.has(i)))||list[0];
+  if(!best) return;
+  best.forEach(i=>cards[i].el.classList.add('tip'));
+  setTimeout(()=>best.forEach(i=>cards[i].el.classList.remove('tip')),TUNE.tipMs);
+  lauschi('happy','Keine Herzen mehr? Ich helfe dir! Die zwei leuchtenden gehören zusammen.',4500);
+  say_msg('💡 Lauschis Tipp: Die zwei leuchtenden Knöpfe gehören zusammen. Deine Herzen sind wieder voll.');
+}
+// Zeitjagd: die Uhr läuft nur, solange man selbst am Zug ist (nicht beim Auswerten und nicht bei offenen Fenstern)
+let timerId=null, lastTick=0;
+function startTimer(){ stopTimer(); lastTick=performance.now(); timerId=setInterval(tick,200); updTime(); }
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function isPaused(){ return lock || document.hidden || ['setup','end','bye','share','journey','album','help'].some(id=>!document.getElementById(id).classList.contains('hidden')); }
+function tick(){
+  const now=performance.now(), dt=(now-lastTick)/1000; lastTick=now;
+  if(isPaused()) return;
+  run.timeLeft-=dt; updTime();
+  if(run.timeLeft<=0){ run.timeLeft=0; updTime(); stopTimer(); lock=true; stopAll(); lauschi('sad','Die Zeit ist um!',3000); setTimeout(()=>finish(false,'timeout'),700); }
+}
+function updTime(){ const el=document.getElementById('hudTime'); if(!el) return; const s=Math.max(0,Math.ceil(run.timeLeft)); el.textContent=`⏱️ ${s} s`; el.classList.toggle('urgent',s<=10); }
+async function nextRound(){
+  stopTimer(); run.round++; run.timeLeft+=TUNE.time.clearBonus;
+  cfg.pairs=Math.min(TUNE.time.maxPairs, cfg.pairs+TUNE.time.growPairs);
+  confetti(60);
+  const ban=document.createElement('div'); ban.className='fx banner'; ban.style.setProperty('--c','#ffd84a'); ban.style.left='50%'; ban.style.top='42%';
+  ban.textContent=`Runde ${run.round}!`; document.body.appendChild(ban); setTimeout(()=>ban.remove(),1400);
+  await sleep(1300);
+  start(true);
+}
+
+// ---------- Tages-Rätsel: jeden Tag ein festes Spielfeld, gleich für alle ----------
+const DAILY=[ // nach Wochentag, Sonntag zuerst
+  {pairs:8,pools:['melody','soundpic']}, {pairs:8,pools:['melody']}, {pairs:8,pools:['noise','animal']}, {pairs:8,pools:['soundpic']},
+  {pairs:8,pools:['melody','noise']}, {pairs:8,pools:['instr','melody']}, {pairs:12,pools:['noise','soundpic','vehicle']} ];
+function dailyInfo(d=new Date()){
+  const key=dayStr(d), [y,m,dd]=TUNE.dailyStart.split('-').map(Number);
+  const no=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(y,m-1,dd))/864e5)+1;
+  return {key, no, seed:Number(key.replace(/-/g,'')), spec:DAILY[d.getDay()]};
+}
+const getDaily=()=>ls.get('duetto_daily',null);
+async function shareDaily(){
+  const sv=getDaily(); if(!sv) return;
+  const rows=[]; for(let k=0;k<sv.grid.length;k+=8) rows.push(sv.grid.slice(k,k+8).map(x=>x?'🟩':'⬜').join(''));
+  const txt=`DuEttO Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
+  const b=document.getElementById('shareResBtn');
+  if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
+  if(ok) b.textContent='Kopiert ✓ Jetzt in WhatsApp einfügen';
+  else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
+  setTimeout(()=>b.textContent='📤 Ergebnis teilen',2600);
+}
+
+// ---------- Lauschis Hörreise: vier Welten mit je vier Stationen ----------
+const JOURNEY=[
+  {icon:'🐮',name:'Bauernhof',st:[
+    {pairs:4,pools:['animal'],layout:'house',hint:'Erst mal schauen: Tierbilder!'},
+    {pairs:4,pools:['soundpic'],sp:'animal',hint:'Welches Tier macht dieses Geräusch?'},
+    {pairs:6,pools:['noise','animal'],hint:'Jetzt Bilder und Geräusche gemischt.'},
+    {pairs:8,pools:['soundpic','animal'],sp:'animal',mode:'hearts',hint:'Mit Herzen! Ich helfe, wenn sie weg sind.'}]},
+  {icon:'🏙️',name:'Stadt',st:[
+    {pairs:4,pools:['vehicle'],layout:'symbols',hint:'Ab in die Stadt!'},
+    {pairs:6,pools:['soundpic'],sp:'vehicle',hint:'Tatütata! Was fährt denn da?'},
+    {pairs:8,pools:['noise','vehicle'],layout:'symbols'},
+    {pairs:8,pools:['soundpic','noise'],sp:'vehicle',mode:'time',hint:'Zeitjagd durch die Stadt!'}]},
+  {icon:'🎻',name:'Konzertsaal',st:[
+    {pairs:4,pools:['melody'],layout:'clock',hint:'Bühne frei für Melodien!'},
+    {pairs:6,pools:['melody'],layout:'clock'},
+    {pairs:4,pools:['instr'],hint:'Gleiche Melodie, anderes Instrument!'},
+    {pairs:8,pools:['melody','instr'],mode:'hearts'}]},
+  {icon:'🚀',name:'Weltall',st:[
+    {pairs:8,pools:['noise','melody'],layout:'numbers'},
+    {pairs:12,pools:['soundpic','melody','noise']},
+    {pairs:12,pools:['melody','noise','instr'],mode:'time'},
+    {pairs:16,pools:['melody','noise','soundpic','instr'],mode:'hearts',hint:'Das große Finale!'}]}
+];
+const STATIONS=JOURNEY.flatMap((w,wi)=>w.st.map((s,k)=>({w,wi,k,s})));
+const getJourney=()=>ls.get('duetto_journey',[]);
+const unlocked=(i,jr)=>i===0 || (jr[i-1]||0)>0;
+function renderJourney(){
+  const jr=getJourney(), sum=jr.reduce((a,b)=>a+(b||0),0), nextI=STATIONS.findIndex((_,i)=>unlocked(i,jr)&&!(jr[i]>0));
+  document.getElementById('journeyInfo').textContent=`Reise mit Lauschi durch vier Welten. Jede Station bringt bis zu 3 Sterne, schon 1 Stern öffnet die nächste. Gesammelt: ${sum} von ${STATIONS.length*3} ⭐.`;
+  document.getElementById('journeyMap').innerHTML=JOURNEY.map((w,wi)=>{
+    const ws=[0,1,2,3].reduce((a,k)=>a+(jr[wi*4+k]||0),0);
+    return `<div class="world">${w.icon} ${esc(w.name)} <small>${ws} von 12 ⭐</small></div><div class="stations">`+w.st.map((s,k)=>{
+      const i=wi*4+k, un=unlocked(i,jr), sv=jr[i]||0;
+      return `<button type="button" class="station${i===nextI?' next':''}" data-i="${i}" ${un?'':'disabled'} aria-label="Station ${i+1}, ${sv} Sterne${un?'':', noch gesperrt'}">`+
+        `<b>${un?i+1:'🔒'}</b><span class="st">${'★'.repeat(sv)}${'☆'.repeat(3-sv)}</span><small>${s.pairs*2} Knöpfe${s.mode==='time'?' · ⏱️':s.mode==='hearts'?' · ❤️':''}</small></button>`;
+    }).join('')+'</div>';
+  }).join('');
+}
+function openJourney(){ renderJourney(); document.getElementById('journey').classList.remove('hidden'); }
+document.getElementById('journeyMap').addEventListener('click',e=>{ const b=e.target.closest('.station'); if(b&&!b.disabled) startJourney(Number(b.dataset.i)); });
+
+// ---------- Sterne, Belohnungen und Lauschis Schrank ----------
+let meta=ls.get('duetto_meta',{stars:0,wear:{}}); meta.wear=meta.wear||{};
+const hasReward=id=>TUNE.rewards.some(r=>r.id===id && meta.stars>=r.at);
+const rewardAt=id=>(TUNE.rewards.find(r=>r.id===id)||{}).at;
+const isWorn=id=>{ const r=TUNE.rewards.find(x=>x.id===id); return r&&r.slot==='head' ? meta.wear.head===id : !!meta.wear[id]; };
+function addStars(n){
+  const before=meta.stars; meta.stars+=n;
+  const got=TUNE.rewards.filter(r=>r.at>before && r.at<=meta.stars);
+  got.forEach(r=>{ if(r.pool) return; if(r.slot==='head') meta.wear.head=r.id; else meta.wear[r.id]=true; });
+  ls.set('duetto_meta',meta); applyWear(); return got;
+}
+function nextRewardText(){ const nx=TUNE.rewards.find(r=>r.at>meta.stars); return nx?` Noch ${nx.at-meta.stars} bis: ${nx.n}.`:''; }
+function wearClasses(){ const c=[]; if(meta.wear.head&&hasReward(meta.wear.head)) c.push('w-'+meta.wear.head); ['bow','glasses','gold'].forEach(id=>{ if(meta.wear[id]&&hasReward(id)) c.push('w-'+id); }); return c; }
+function applyWear(){ [lau,document.getElementById('albumLau')].forEach(e=>{ if(!e) return; e.classList.remove('w-cap','w-crown','w-bow','w-glasses','w-gold'); e.classList.add(...wearClasses()); }); }
+
+// ---------- Abzeichen-Album: verdiente Abzeichen bleiben, fehlende stehen grau mit Hinweis da ----------
+const BADGES=[
+  ['last','🏁','Schlussakkord','Finde das letzte Paar eines Spiels.'],
+  ['fire','🔥','Feuer-Serie','Finde 3 Paare hintereinander.'],
+  ['rocket','🚀','Serien-Rakete','Finde 5 Paare hintereinander.'],
+  ['perfect','🎯','Fehlerfrei','Mindestens 2 Paare ohne einen Fehlgriff.'],
+  ['owl','🦉','Gut gemerkt','Finde eine schon gehörte Stelle wieder.'],
+  ['brain','🧠','Gedächtnis-Profi','Finde 2-mal eine schon gehörte Stelle wieder.'],
+  ['comeback','💪','Nicht aufgegeben','Triff nach 3 Fehlversuchen in Folge.'],
+  ['lucky','🍀','Glückspilz','Finde ein Paar auf Anhieb.'],
+  ['first','🥇','Erster!','Finde das erste Paar im Spiel.'],
+  ['explorer','🧭','Entdecker','Drück die meisten Knöpfe (ab 2 Spielern).'],
+  ['listen','👂','Gut zugehört','Spiel ein Spiel mit.'],
+  ['math','➗','Rechen-Ass','Finde 2 Rechenpaare.'],
+  ['soundpic','🔊','Ton-Detektiv','Finde 2 Ton-Bild-Paare.'],
+  ['instr','🎻','Feines Gehör','Finde 2 Instrumenten-Paare.'],
+  ['stars3','🌟','Drei Sterne','Schaffe ein Spiel mit 3 Sternen.'],
+  ['daily','📅','Tages-Rätsler','Löse ein Tages-Rätsel.'],
+  ['time','⏱️','Zeitjäger','Erreiche Runde 3 in der Zeitjagd.'],
+  ['heart','❤️','Mit Herz','Schaffe den Herzen-Modus ohne Lauschis Hilfe.'],
+  ['world','🗺️','Weltenbummler','Schließe eine Welt der Hörreise ab.'],
+  ['journey','🏆','Hör-Meister','Schließe die ganze Hörreise ab.'],
+];
+const BADGE=Object.fromEntries(BADGES.map(([id,i,n,how])=>[id,{i,n,how}]));
+function albumAdd(ids){
+  const al=ls.get('duetto_album',{}), fresh=[], today=dayStr(new Date());
+  ids.forEach(id=>{ if(!BADGE[id]) return; if(!al[id]){ al[id]={c:0,d:today}; fresh.push(id); } al[id].c++; });
+  ls.set('duetto_album',al); return fresh;
+}
+function renderAlbum(){
+  const al=ls.get('duetto_album',{}), got=BADGES.filter(b=>al[b[0]]).length;
+  document.getElementById('albumLau').innerHTML=lau.querySelector('svg').outerHTML; applyWear();
+  const nx=TUNE.rewards.find(r=>r.at>meta.stars), pv=[...TUNE.rewards].reverse().find(r=>r.at<=meta.stars);
+  const lo=pv?pv.at:0, pct=nx?Math.round((meta.stars-lo)/(nx.at-lo)*100):100;
+  document.getElementById('albumInfo').innerHTML=
+    `<b style="font-size:1.3em">⭐ ${meta.stars} Sterne gesammelt</b><br>`+
+    (nx?`Noch ${nx.at-meta.stars} ⭐ bis: <b>${esc(nx.n)}</b>`:'Alles freigeschaltet!')+`<div class="bar"><i style="width:${pct}%"></i></div>`+
+    `<div>Lauschis Schrank (antippen zum An- und Ausziehen):</div><div class="wardrobe">`+
+    TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
+      return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?'':'🔒 '}${esc(r.n)}${ok?'':` (${r.at} ⭐)`}</button>`; }).join('')+`</div>`+
+    `<div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
+  document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=> al[id]
+    ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small><span class="cnt">${al[id].c}× verdient</span></div>`
+    : `<div class="bcell miss"><i>${i}</i><b>???</b><small>${esc(how)}</small></div>`).join('');
+}
+document.getElementById('albumInfo').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-w]'); if(!b||b.disabled) return;
+  const id=b.dataset.w, r=TUNE.rewards.find(x=>x.id===id);
+  if(r.slot==='head') meta.wear.head = meta.wear.head===id ? null : id; else meta.wear[id]=!meta.wear[id];
+  ls.set('duetto_meta',meta); renderAlbum();
+});
+function openAlbum(){ renderAlbum(); document.getElementById('album').classList.remove('hidden'); }
+
+// ---------- Nach dem Spiel: Sterne gutschreiben, Album füllen, Tages-Rätsel und Hörreise speichern ----------
+function afterGame(stars){
+  const lines=[], team=[], allMoves=moves.reduce((a,b)=>a+b,0);
+  if(stars===3) team.push('stars3');
+  if(run.mode==='time' && run.round>=3) team.push('time');
+  if(run.mode==='hearts' && run.refills===0 && stars>0) team.push('heart');
+  if(ctxMode.type==='daily'){
+    const di=dailyInfo(), sv=getDaily();
+    if(sv && sv.date===di.key) lines.push('Übungsrunde: Dein Tages-Ergebnis von heute bleibt gespeichert.');
+    else { ls.set('duetto_daily',{date:di.key,no:di.no,moves:allMoves,pairs:total,stars,grid:run.log.slice()}); lines.push(`📅 Tages-Rätsel Nr. ${di.no} gelöst! Teile dein Ergebnis mit der Familie.`); }
+    team.push('daily');
+  }
+  if(ctxMode.type==='journey'){
+    const jr=getJourney(), i=ctxMode.idx, before=jr.slice(), w=STATIONS[i].wi;
+    jr[i]=Math.max(jr[i]||0,stars); ls.set('duetto_journey',jr);
+    const wDone=a=>[0,1,2,3].every(k=>(a[w*4+k]||0)>0), allDone=a=>STATIONS.every((_,k)=>(a[k]||0)>0);
+    if(stars>0 && !wDone(before) && wDone(jr)){ team.push('world'); lines.push(`🗺️ Welt „${JOURNEY[w].name}“ abgeschlossen!`); }
+    if(stars>0 && !allDone(before) && allDone(jr)){ team.push('journey'); lines.push('🏆 Die ganze Hörreise geschafft! Du bist Hör-Meister!'); }
+    if(stars===0) lines.push('Diesmal gab es keinen Stern. Versuch es gleich nochmal!');
+  }
+  if(stars>0){
+    const got=addStars(stars);
+    got.forEach(r=>lines.unshift(`🎁 Neu freigeschaltet: ${r.n}${r.pool?' (jetzt bei „Inhalt“ wählbar)':' für Lauschi'}!`));
+    lines.push(`⭐ +${stars} · insgesamt ${meta.stars} Sterne.`+nextRewardText());
+  }
+  const ids=new Set(team); for(let p=0;p<cfg.players;p++) badgesFor(p).forEach(b=>{ if(b.id) ids.add(b.id); });
+  const fresh=albumAdd([...ids]);
+  if(fresh.length) lines.push('✨ Neu im Album: '+fresh.map(id=>BADGE[id].i+' '+BADGE[id].n).join(', '));
+  return {lines,team};
+}
+
+// ---------- Startfenster: Spielarten und gemerkte Einstellungen ----------
+const POOLNAMES={melody:'Melodien',noise:'Geräusche',math:'Rechnen',vehicle:'Verkehrsmittel',animal:'Tiere',own:'Eigene',soundpic:'Ton ↔ Bild',instr:'Instrumente'};
+(function restoreCfg(){
+  const s=ls.get('duetto_cfg',null); if(!s) return;
+  ['players','pairs','layout','mathop','mascot','clip','mode'].forEach(k=>{ if(s[k]!=null) cfg[k]=s[k]; });
+  if(Array.isArray(s.pools)){ const p=s.pools.filter(x=>POOLNAMES[x]); if(p.length) cfg.pools=p; }
+  if(Array.isArray(s.levels)) s.levels.slice(0,6).forEach((v,i)=>{ if(LVKEYS.includes(v)) cfg.levels[i]=v; });
+})();
+function saveCfg(){ const o={}; ['players','pairs','pools','layout','mathop','mascot','clip','mode','levels'].forEach(k=>o[k]=cfg[k]); ls.set('duetto_cfg',o); }
+function syncSetupUI(){
+  const ib=document.getElementById('instrToggle'), ok=hasReward('instr');
+  ib.disabled=!ok; ib.textContent=ok?'Instrumente':`🔒 Instrumente (${rewardAt('instr')} ⭐)`;
+  if(!ok) cfg.pools=cfg.pools.filter(p=>p!=='instr');
+  if(!cfg.pools.length) cfg.pools=['melody'];
+  document.querySelectorAll('#setup .seg[data-key]').forEach(seg=>{ const v=cfg[seg.dataset.key];
+    seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', seg.dataset.multi ? v.includes(b.dataset.v) : String(v)===b.dataset.v)); });
+  renderLevels(); updClip(); refreshTiles();
+}
+function refreshTiles(){
+  document.getElementById('qsSub').textContent=`${cfg.players} Spieler · ${cfg.pairs*2} Knöpfe · ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`+(cfg.mode==='time'?' · ⏱️':cfg.mode==='hearts'?' · ❤️':'');
+  const di=dailyInfo(), sv=getDaily(), done=sv&&sv.date===di.key;
+  document.getElementById('dailyBtn').classList.toggle('done',!!done);
+  document.getElementById('dailySub').textContent= done ? `✅ Nr. ${di.no} geschafft: ${'⭐'.repeat(sv.stars)} · ${sv.moves} Versuche` : `Nr. ${di.no} · heute neu, für alle gleich`;
+  const jr=getJourney();
+  document.getElementById('journeySub').textContent=`${jr.filter(x=>x>0).length} von ${STATIONS.length} Stationen · ${jr.reduce((a,b)=>a+(b||0),0)} ⭐`;
+  const al=ls.get('duetto_album',{});
+  document.getElementById('albumSub').textContent=`${BADGES.filter(b=>al[b[0]]).length} von ${BADGES.length} Abzeichen · ⭐ ${meta.stars}`;
+}
+document.getElementById('setup').addEventListener('click',()=>setTimeout(refreshTiles,0));
+function startFree(){ ctxMode={type:'free'}; cfg.sp=null; freeCfg=clone(cfg); saveCfg(); start(); }
+function startSpecial(ctxNew,over){
+  if(ctxMode.type==='free') freeCfg=clone(cfg);
+  ctxMode=ctxNew; Object.assign(cfg,{sp:null,mode:'classic'},over);
+  ['journey','album','setup','end','bye'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  lau.classList.remove('front'); lau.style.visibility='';
+  start();
+}
+function startJourney(i){ const S=STATIONS[i].s; startSpecial({type:'journey',idx:i},{pairs:S.pairs,pools:S.pools.slice(),layout:S.layout||'chess',mode:S.mode||'classic',sp:S.sp||null}); }
+function startDaily(){ const di=dailyInfo(); startSpecial({type:'daily'},{pairs:di.spec.pairs,pools:di.spec.pools.slice(),layout:'chess',mode:'classic'}); }
+function openSetup(){
+  stopAll(); stopTimer(); peek=false;
+  lau.classList.remove('front'); lau.style.visibility='';
+  ['end','bye','journey','album'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  if(freeCfg) Object.assign(cfg,clone(freeCfg));
+  ctxMode={type:'free'};
+  syncSetupUI(); showDays();
+  document.getElementById('setup').classList.remove('hidden');
+}
+document.getElementById('qsBtn').onclick=startFree;
+document.getElementById('dailyBtn').onclick=startDaily;
+document.getElementById('journeyBtn').onclick=openJourney;
+document.getElementById('albumBtn').onclick=openAlbum;
+document.getElementById('journeyClose').onclick=()=>{ document.getElementById('journey').classList.add('hidden'); refreshTiles(); };
+document.getElementById('albumClose').onclick=()=>{ document.getElementById('album').classList.add('hidden'); refreshTiles(); };
+document.getElementById('nextBtn').onclick=()=>startJourney(ctxMode.idx+1);
+document.getElementById('mapBtn').onclick=()=>{ openSetup(); openJourney(); };
+document.getElementById('shareResBtn').onclick=shareDaily;
+// Als App (eigene Adresse): diese Adresse teilen. Im Claude-Artefakt: den Artefakt-Link.
+const APP_URL=(location.protocol.startsWith('http') && !/claude/i.test(location.hostname))
+  ? location.origin+location.pathname.replace(/index\.html$/,'')
+  : 'https://claude.ai/artifact/P4gZmnSJF4pV5LBSTgm8bW';
+freeCfg=clone(cfg);
+syncSetupUI(); applyWear();
+// Anleitung: über die Knöpfe „So geht's“, beim allerersten Öffnen einmal von selbst
+function openHelp(){
+  document.getElementById('helpRewards').textContent=TUNE.rewards.map(r=>`${r.n} (${r.at} ⭐)`).join(', ');
+  document.getElementById('help').classList.remove('hidden');
+  document.getElementById('helpClose').focus({preventScroll:true});
+}
+function closeHelp(){ document.getElementById('help').classList.add('hidden'); ls.set('duetto_help_seen',1); }
+document.getElementById('helpBtn').onclick=openHelp;
+document.getElementById('helpBtn2').onclick=openHelp;
+document.getElementById('helpClose').onclick=closeHelp;
+document.getElementById('help').addEventListener('click',e=>{ if(e.target.id==='help') closeHelp(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('help').classList.contains('hidden')) closeHelp(); });
+if(!ls.get('duetto_help_seen',0)) openHelp();
+
+document.getElementById('startBtn').onclick=startFree;
 /* Spiel teilen */
 (function(){
-  // Als App (eigene Adresse): diese Adresse teilen. Im Claude-Artefakt: den Artefakt-Link.
-  const URL_= (location.protocol.startsWith('http') && !/claude/i.test(location.hostname))
-    ? location.origin+location.pathname.replace(/index\.html$/,'')
-    : 'https://claude.ai/artifact/P4gZmnSJF4pV5LBSTgm8bW';
+  const URL_=APP_URL;
   const TXT='Probier mal DuEttO – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist DuEttO wie eine App immer griffbereit. ';
   const ov=document.getElementById('share'), cp=document.getElementById('shCopy'), inp=document.getElementById('shUrl'), more=document.getElementById('shMore');
   document.getElementById('shWa').href='https://wa.me/?text='+encodeURIComponent(TXT+URL_);
@@ -1045,16 +1640,16 @@ document.getElementById('startBtn').onclick=start;
   document.getElementById('shClose').onclick=()=>ov.classList.add('hidden');
   ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.add('hidden'); });
 })();
-document.getElementById('againBtn').onclick=()=>{ lau.style.visibility=''; document.getElementById('end').classList.add('hidden'); start(); };
-document.getElementById('setupBtn').onclick=()=>{ lau.classList.remove('front'); lau.style.visibility=''; document.getElementById('end').classList.add('hidden'); document.getElementById('setup').classList.remove('hidden'); };
+document.getElementById('againBtn').onclick=()=>{ lau.style.visibility=''; document.getElementById('end').classList.add('hidden'); if(runCfg) Object.assign(cfg,clone(runCfg)); start(); };
+document.getElementById('setupBtn').onclick=openSetup;
 document.getElementById('endQuitBtn').onclick=()=>{ lau.classList.remove('front'); lau.style.visibility='';
-  stopAll(); document.getElementById('end').classList.add('hidden');
-  board.innerHTML=''; cards=[]; msg.textContent=''; document.getElementById('players').innerHTML='';
+  stopAll(); stopTimer(); peek=false; document.getElementById('end').classList.add('hidden');
+  board.innerHTML=''; cards=[]; msg.textContent=''; document.getElementById('players').innerHTML=''; document.getElementById('hud').innerHTML='';
   document.getElementById('bye').classList.remove('hidden');
   try{ window.close(); }catch(e){}
 };
-document.getElementById('restartBtn').onclick=()=>{ document.getElementById('bye').classList.add('hidden'); document.getElementById('setup').classList.remove('hidden'); };
-document.getElementById('newBtn').onclick=()=>{ stopAll(); document.getElementById('setup').classList.remove('hidden'); };
+document.getElementById('restartBtn').onclick=openSetup;
+document.getElementById('newBtn').onclick=openSetup;
 // Spiel beenden: erster Klick fragt nach, zweiter Klick innerhalb von 4 s beendet
 let quitTimer=null;
 document.getElementById('quitBtn').onclick=e=>{
