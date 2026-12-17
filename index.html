@@ -312,6 +312,44 @@
   .hcard p,.hcard li{margin:4px 0;font-size:clamp(15px,1.55cqi,19px);color:#c9d2df;line-height:1.4}
   .hcard ul{margin:4px 0;padding-left:1.2em}
   .hcard b{color:#fff}
+  /* Startbildschirm, Eigenes Spiel, Menü, Ergebnis (Version 1.2) */
+  #appShare{display:none!important} header{padding-right:16px!important}
+  .card.big.home{width:min(780px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  #homeLau svg{width:clamp(120px,22vw,190px);height:auto;display:block;overflow:visible}
+  #homeLau .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+  .card.big h2.hometitle{font-size:clamp(46px,9cqi,84px);margin:0;line-height:1}
+  .card.big>p.homesub{margin:0;color:#c9d2df;font-size:clamp(18px,3cqi,26px)}
+  .card.big>p.daynote{margin:2px 0 0;font-size:clamp(15px,2.4cqi,20px)}
+  .play{width:100%;margin:14px 0 6px;padding:.55em 1em;border:0;border-radius:20px;background:var(--p1);color:#04202a;cursor:pointer;font:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 8px 0 #2a8db3,0 12px 30px rgba(0,0,0,.35);transition:transform .1s}
+  .play span{font-size:clamp(30px,6cqi,48px);font-weight:900}
+  .play small{font-size:clamp(14px,2.2cqi,18px);font-weight:600;opacity:.8}
+  .play:hover{filter:brightness(1.07)} .play:active{transform:translateY(4px);box-shadow:0 4px 0 #2a8db3}
+  .home .modes{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:10px 0 4px}
+  @container (max-width:700px){ .home .modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .home .mode{padding:10px 4px} }
+  .homerow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+  .homerow button,.back{font:inherit;font-size:clamp(15px,2.4cqi,19px);padding:.55em 1em;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  .homerow button:hover,.back:hover{border-color:var(--p1)}
+  .sethead h2{font-size:clamp(26px,4cqi,40px)!important}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
+  .step{border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.03)}
+  .step h3{margin:0 0 10px;font-size:clamp(19px,2.2cqi,26px);display:flex;align-items:center;gap:10px}
+  .step h3 span{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--p1);color:#04202a;font-size:.85em}
+  .card.big .step .seg{flex-wrap:wrap}
+  .card.big .step .seg button{font-size:clamp(14px,1.9cqi,20px)}
+  #levels.nomath button{display:none}
+  .more{margin-top:14px;border:2px solid var(--line);border-radius:18px;padding:10px 16px}
+  .more summary{cursor:pointer;font-weight:700;font-size:clamp(17px,2cqi,22px);color:#c9d2df}
+  footer{position:relative}
+  #menuBtn{font-size:clamp(15px,1.5vw,19px);padding:10px 22px}
+  #menu{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;min-width:230px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;z-index:20;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  #menu[hidden]{display:none}
+  #menu button{text-align:left;font-size:clamp(15px,1.5vw,19px);padding:10px 14px}
+  .endrow{flex-wrap:wrap}
+  .endrow button[hidden]{display:none}
+  .endcard .stars{font-size:clamp(60px,9vw,110px)}
+  .reward details{margin-top:6px;font-size:.9em} .reward summary{cursor:pointer;color:#cdbdff}
 </style>
 </head>
 <body>
@@ -324,11 +362,14 @@
 <div id="hud"></div>
 <div id="board"></div>
 <footer>
-  <button id="newBtn">Neues Spiel</button>
-  <button id="quitBtn">Spiel beenden</button>
-  <button id="hintBtn">Text-Hilfe: aus</button>
-  <button id="helpBtn2">So geht's</button>
-  <button class="shareOpen">Spiel teilen</button>
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">☰ Menü</button>
+  <div id="menu" hidden>
+    <button id="newBtn" type="button">🏠 Zum Start</button>
+    <button id="hintBtn" type="button">Text-Hilfe: aus</button>
+    <button id="helpBtn2" type="button">❓ So geht's</button>
+    <button class="shareOpen" type="button">📤 Spiel teilen</button>
+    <button id="quitBtn" type="button">Spiel beenden</button>
+  </div>
 </footer>
 
 <div id="lauschi" class="off lauwear" aria-live="polite">
@@ -358,46 +399,59 @@
   <div class="bub" id="bub"></div>
 </div>
 
-<div class="overlay" id="setup">
-  <div class="card big">
-    <div class="sethead"><h2><b class="c1">D</b>u<b class="c2">E</b>tt<b class="c3">O</b></h2><button type="button" class="helpbtn" id="helpBtn">❓ So geht's</button></div>
-    <p>Drück einen Knopf und hör genau hin. Dann such den zweiten Knopf, der dazugehört: den gleichen Klang oder bei Rechenaufgaben das passende Ergebnis. Bei einem Treffer bist du nochmal dran. Mehrere Treffer hintereinander bringen Extrapunkte.</p>
+<div class="overlay" id="home">
+  <div class="card big home">
+    <div class="lauwear" id="homeLau" aria-hidden="true"></div>
+    <h2 class="hometitle"><b class="c1">D</b>u<b class="c2">E</b>tt<b class="c3">O</b></h2>
+    <p class="homesub">Hören, merken, Paare finden.</p>
     <p class="daynote" id="dayNote"></p>
+    <button type="button" class="play" id="qsBtn"><span>▶ Spielen</span><small id="qsSub"></small></button>
     <div class="modes">
-      <button type="button" class="mode qs" id="qsBtn"><i>⚡</i><b>Schnellstart</b><small id="qsSub">wie beim letzten Mal</small></button>
       <button type="button" class="mode" id="dailyBtn"><i>📅</i><b>Tages-Rätsel</b><small id="dailySub"></small></button>
       <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Hörreise</b><small id="journeySub"></small></button>
       <button type="button" class="mode" id="albumBtn"><i>📒</i><b>Album</b><small id="albumSub"></small></button>
     </div>
-    <p class="orline">Oder dein eigenes Spiel einstellen:</p>
-    <div class="cols"><div>
-    <div class="row"><label>Spieler</label>
-      <div class="seg" data-key="players"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
-    <div class="row"><label>Spielfeld-Orientierung</label>
-      <div class="seg grid3" data-key="layout"><button data-v="chess" class="on">Schachbrett</button><button data-v="symbols">Farben &amp; Zahlen</button><button data-v="clock">Uhr</button><button data-v="house">Häuser</button><button data-v="numbers">Nummern</button><button data-v="plain">Schlicht</button></div></div>
-    <div class="row"><label>Knöpfe</label>
-      <div class="seg" data-key="pairs"><button data-v="4">8</button><button data-v="8" class="on">16</button><button data-v="12">24</button><button data-v="16">32</button></div></div>
-    <div class="row"><label>Eule Lauschi feuert an</label>
-      <div class="seg" data-key="mascot"><button data-v="on" class="on">An</button><button data-v="off">Aus</button></div></div>
-    <div class="row"><label>Spielmodus</label>
-      <div class="seg" data-key="mode"><button data-v="classic" class="on">Klassisch</button><button data-v="time">⏱️ Zeitjagd</button><button data-v="hearts">❤️ Herzen</button></div>
-      <div class="note">Zeitjagd: Die Uhr läuft, jedes Paar bringt Extra-Sekunden, danach kommt ein größeres Feld. Herzen: 3 Fehlgriffe frei, danach hilft Lauschi.</div></div>
-    <div class="row"><label>Inhalt (mehrere möglich)</label>
-      <div class="seg grid3" data-key="pools" data-multi="1"><button data-v="melody" class="on">Melodien</button><button data-v="noise">Geräusche</button><button data-v="math">Rechnen</button><button data-v="vehicle">Verkehrsmittel</button><button data-v="animal">Tiere</button><button data-v="soundpic">Ton ↔ Bild</button><button data-v="instr" id="instrToggle">Instrumente</button><button data-v="own" id="ownToggle" disabled>Eigene (0)</button></div></div>
-    </div><div>
-    <div class="row"><label>Namen und Zahlenraum (fürs Rechnen)</label>
-      <div id="levels"></div>
-      <div class="note">Namen einfach ins Feld tippen, sie werden gemerkt. Der Zahlenraum gilt nur bei „Rechnen“: 20 heißt, alle Zahlen der Aufgabe gehen bis 20.</div></div>
-    <div class="row"><label>Rechenart (nur bei „Rechnen“)</label>
-      <div class="seg" data-key="mathop"><button data-v="plus" class="on">Plus</button><button data-v="minus">Minus</button><button data-v="mal">Mal</button><button data-v="geteilt">Geteilt</button></div></div>
-    <div class="row"><label>Eigene Sounds (mp3, wav, ogg) – je Datei ein Paar</label>
+    <div class="homerow"><button type="button" id="customBtn">⚙️ Eigenes Spiel</button><button type="button" id="helpBtn">❓ So geht's</button><button type="button" class="shareOpen">📤 Teilen</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="setup">
+  <div class="card big">
+    <div class="sethead"><button type="button" class="back" id="setupBack">← Zurück</button><h2>⚙️ Eigenes Spiel</h2></div>
+    <div class="steps">
+      <section class="step"><h3><span>1</span> Wer spielt?</h3>
+        <div class="seg" data-key="players"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div>
+        <div id="levels"></div>
+        <div class="note">Namen einfach eintippen, sie werden gemerkt.</div>
+      </section>
+      <section class="step"><h3><span>2</span> Was wollt ihr hören?</h3>
+        <div class="seg grid3" data-key="pools" data-multi="1"><button data-v="melody" class="on">Melodien</button><button data-v="noise">Geräusche</button><button data-v="math">Rechnen</button><button data-v="vehicle">Verkehrsmittel</button><button data-v="animal">Tiere</button><button data-v="soundpic">Ton ↔ Bild</button><button data-v="instr" id="instrToggle">Instrumente</button><button data-v="own" id="ownToggle" disabled>Eigene (0)</button></div>
+        <div id="mathRow" hidden>
+          <div class="row"><label>Rechenart</label>
+          <div class="seg" data-key="mathop"><button data-v="plus" class="on">Plus</button><button data-v="minus">Minus</button><button data-v="mal">Mal</button><button data-v="geteilt">Geteilt</button></div></div>
+          <div class="note">Den Zahlenraum (bis 20, 40 …) stellst du bei 1 neben jedem Namen ein.</div>
+        </div>
+      </section>
+      <section class="step"><h3><span>3</span> Wie schwer?</h3>
+        <div class="row"><label>Knöpfe</label>
+          <div class="seg" data-key="pairs"><button data-v="4">8</button><button data-v="8" class="on">16</button><button data-v="12">24</button><button data-v="16">32</button></div></div>
+        <div class="row"><label>Spielmodus</label>
+          <div class="seg" data-key="mode"><button data-v="classic" class="on">Klassisch</button><button data-v="time">⏱️ Zeitjagd</button><button data-v="hearts">❤️ Herzen</button></div>
+          <div class="note">Zeitjagd: gegen die Uhr. Herzen: 3 Fehlgriffe frei, dann hilft Lauschi.</div></div>
+      </section>
+    </div>
+    <details class="more"><summary>Mehr Optionen</summary>
+      <div class="row"><label>Spielfeld-Orientierung</label>
+        <div class="seg grid3" data-key="layout"><button data-v="chess" class="on">Schachbrett</button><button data-v="symbols">Farben &amp; Zahlen</button><button data-v="clock">Uhr</button><button data-v="house">Häuser</button><button data-v="numbers">Nummern</button><button data-v="plain">Schlicht</button></div></div>
+      <div class="row"><label>Eule Lauschi feuert an</label>
+        <div class="seg" data-key="mascot"><button data-v="on" class="on">An</button><button data-v="off">Aus</button></div></div>
+      <div class="row"><label>Eigene Sounds (mp3, wav, ogg) – je Datei ein Paar</label>
       <div class="seg"><label class="filebtn">+ Dateien hinzufügen<input type="file" id="fileIn" accept="audio/*" multiple hidden></label><button type="button" id="clearOwn">Alle löschen</button></div>
       <div class="note" id="ownInfo"></div></div>
-    <div class="row" id="clipRow"><label>Ausschnittlänge <span id="clipHint" style="color:var(--muted)"></span></label>
+      <div class="row" id="clipRow"><label>Ausschnittlänge <span id="clipHint" style="color:var(--muted)"></span></label>
       <div class="seg" data-key="clip"><button data-v="3">3 s</button><button data-v="5" class="on">5 s</button><button data-v="8">8 s</button><button data-v="12">12 s</button></div></div>
-    </div></div>
+    </details>
     <button class="go" id="startBtn">Spiel starten</button>
-    <button class="shareOpen sharelink" type="button">Spiel teilen (WhatsApp, E-Mail, Link)</button>
     <div class="note" id="voiceNote"></div>
   </div>
 </div>
@@ -410,10 +464,8 @@
     <div class="reward" id="endReward"></div>
     <div class="rec" id="endRec"></div>
     <ul class="rank" id="rank"></ul>
-    <button class="go" id="nextBtn" hidden>Weiter</button>
-    <button class="go" id="shareResBtn" hidden>📤 Ergebnis teilen</button>
-    <button class="go" id="againBtn">Nochmal spielen</button>
-    <div class="endrow"><button id="mapBtn" hidden>🗺️ Zur Karte</button><button id="setupBtn">Einstellungen ändern</button><button id="endQuitBtn">Spiel beenden</button></div>
+    <div id="endMain"><button class="go" id="againBtn">Nochmal spielen</button></div>
+    <div class="endrow"><button id="nextBtn" hidden>Weiter</button><button id="shareResBtn" hidden>📤 Ergebnis teilen</button><button id="mapBtn" hidden>🗺️ Zur Karte</button><button id="setupBtn">🏠 Zum Start</button><button id="endQuitBtn" hidden>Spiel beenden</button></div>
   </div>
 </div>
 
@@ -421,7 +473,7 @@
   <div class="card endcard" style="text-align:center">
     <h2>Danke fürs Spielen!</h2>
     <p>Bis zum nächsten DuEttO. Du kannst dieses Fenster jetzt schließen.</p>
-    <button class="go" id="restartBtn">Neues Spiel starten</button>
+    <button class="go" id="restartBtn">Zum Start</button>
     <div class="endrow"><button class="shareOpen" type="button">Spiel teilen</button></div>
   </div>
 </div>
@@ -462,7 +514,7 @@
 <div class="overlay hidden" id="help">
   <div class="card big" role="dialog" aria-labelledby="helpTitle">
     <h2 id="helpTitle">❓ So geht's</h2>
-    <p>Alles Wichtige auf einen Blick. Du findest diese Anleitung jederzeit wieder: oben im Startfenster und unten unter „So geht's“.</p>
+    <p>Alles Wichtige auf einen Blick. Du findest sie jederzeit wieder: auf dem Startbildschirm und im Spiel im Menü ☰.</p>
     <div class="hgrid">
       <div class="hcard"><h3>🎧 Das Grundspiel</h3>
         <p>Tippe einen Knopf an und hör genau hin. Dann such den zweiten Knopf, der dazugehört.</p>
@@ -492,8 +544,8 @@
       <div class="hcard"><h3>👂 Lauschi-Ohr</h3>
         <p>Einmal pro Spiel: Tippe oben auf <b>👂 Lauschi-Ohr</b> und dann auf einen Knopf. Du hörst ihn an, aber es <b>zählt nicht als Versuch</b> und du bleibst dran.</p></div>
       <div class="hcard"><h3>💡 Noch ein paar Tipps</h3><ul>
-        <li><b>⚡ Schnellstart</b> spielt mit deinen letzten Einstellungen.</li>
-        <li><b>Text-Hilfe</b> unten schreibt die Namen der Klänge auf die Knöpfe.</li>
+        <li><b>▶ Spielen</b> startet mit deinen letzten Einstellungen. Alles selbst einstellen kannst du unter <b>⚙️ Eigenes Spiel</b>.</li>
+        <li><b>Text-Hilfe</b> im Menü ☰ schreibt die Namen der Klänge auf die Knöpfe.</li>
         <li>Ton am Handy anmachen, sonst hörst du nichts.</li></ul></div>
     </div>
     <button class="go" id="helpClose" type="button">Los geht's!</button>
@@ -662,6 +714,7 @@ function updClip(){
   const active=cfg.pools.includes('own') && own.length>0;
   document.querySelectorAll('[data-key="clip"] button').forEach(b=>b.disabled=!active);
   document.getElementById('clipHint').textContent = active ? '' : '(nur für eigene Sounds)';
+  const m=cfg.pools.includes('math'); document.getElementById('mathRow').hidden=!m; document.getElementById('levels').classList.toggle('nomath',!m);
 }
 function updOwn(enable){
   const b=document.getElementById('ownToggle'); b.textContent=`Eigene (${own.length})`; b.disabled=!own.length;
@@ -892,17 +945,18 @@ async function start(keep){
   buildBoard();
   cards.forEach(c=>{ if(c.kind==='pic'){ c.base+=' pic'; c.el.className=c.base; c.el.setAttribute('aria-label',c.el.getAttribute('aria-label')+' (Bild)'); } });
   fitBoard();
-  document.getElementById('setup').classList.add('hidden');
-  document.getElementById('end').classList.add('hidden');
+  ['home','setup','end'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   renderPlayers();
   say_msg((pid<cfg.pairs?`Mit der gewählten Auswahl sind nur ${pid} Paare möglich. `:'')+turnText());
   lau.classList.toggle('off',cfg.mascot!=='on'); lau.classList.remove('front'); fitBoard();
   if(run.mode==='time') startTimer();
   if(keep){ lauschi('party',`Runde ${run.round}! +${TUNE.time.clearBonus} Sekunden`,2600); return; }
   const days=bumpDays(), rec=getRec();
-  setTimeout(()=>lauschi('happy', helloText(rec,days), 4200), 300);
+  if(ctxMode.type==='tutorial') cards[0].el.classList.add('tip');
+  setTimeout(()=>lauschi('happy', helloText(rec,days), ctxMode.type==='tutorial'?9000:4200), 300);
 }
 function helloText(rec,days){
+  if(ctxMode.type==='tutorial') return 'Hallo, ich bin Lauschi! Tipp auf einen Knopf und hör genau hin.';
   if(ctxMode.type==='daily') return `Tages-Rätsel Nr. ${dailyInfo().no}! Heute für alle gleich.`;
   if(ctxMode.type==='journey'){ const S=STATIONS[ctxMode.idx]; return `${S.w.name}, Station ${ctxMode.idx+1}. ${S.s.hint||pick(L_HELLO)}`; }
   if(run.mode==='time') return 'Zeitjagd! Jedes Paar bringt Extra-Sekunden.';
@@ -1053,7 +1107,7 @@ window.addEventListener('scroll',placeLauschi);
 // Tastatur für den Spielleiter: Schach = Buchstabe + Zahl (C dann 3), Nummern = Zahl + Enter
 let keyBuf='';
 document.addEventListener('keydown',e=>{
-  if(!document.getElementById('setup').classList.contains('hidden') || !cards.length) return;
+  if(['home','setup'].some(id=>!document.getElementById(id).classList.contains('hidden')) || !cards.length) return;
   if(e.key.startsWith('Arrow')){ e.preventDefault(); moveFocus(e.key); return; }
   const k=e.key.toUpperCase();
   if(cfg.layout==='chess'){
@@ -1088,6 +1142,9 @@ async function press(i){
   c.lv=cfg.levels[cur];
   const who=cfg.players>1?`${esc(pname(cur))}: `:'';
   lookAt(c.el);
+  document.querySelectorAll('#board .btn.tip').forEach(b=>b.classList.remove('tip'));
+  const tut=ctxMode.type==='tutorial';
+  if(first===null && tut && !found && !moves[0]) setTimeout(()=>lauschi('', 'Jetzt tipp einen anderen Knopf. Klingt er genauso? Dann ist es ein Paar!',9000),700);
   if(first===null){ firstHeard=heard.has(i); heard.add(i); st[cur].explored.add(i); first=i; setState(i,'blink'); if(cfg.layout!=='plain') msg.innerHTML=`${who}${coordHtml(i)} … und?`; play(c); return; }
   if(first===i){ play(c); return; }              // erneut anhören
   lock=true; const a=first; first=null;
@@ -1112,7 +1169,8 @@ async function press(i){
     renderPlayers();
     if(found===total){ await sleep(900); if(run.mode==='time' && run.timeLeft>0){ nextRound(); return; } finish(); return; }
     const left=total-found, again=cfg.players>1?` ${pname(cur)} ist nochmal dran.`:'';
-    if(streak>=2){ say_msg(`🔥 ${streak}er-Serie! +${gain} Punkte.`+again);
+    if(tut && found<total){ say_msg('Paar gefunden!'); lauschi('happy','Treffer! Gleicher Klang = ein Paar. Finde jetzt das letzte Paar!',8000); }
+    else if(streak>=2){ say_msg(`🔥 ${streak}er-Serie! +${gain} Punkte.`+again);
       lauschi(streak>=3?'party':'happy', streak>=3?`Wahnsinn, ${streak} in Folge!`:'Zwei in Folge! Weiter so!'); }
     else { say_msg(`Paar gefunden! +${gain} Punkte.`+again);
       lauschi('happy', left===1?'Nur noch ein Paar!':left===2?'Nur noch zwei Paare!':pick(L_HIT)); }
@@ -1120,6 +1178,7 @@ async function press(i){
     chime(false); setState(a,'bad'); setState(i,'bad');
     const lost=streak; streak=0; st[cur].misses++; st[cur].missRun++; run.log.push(0);
     if(run.mode==='hearts'){ run.hearts--; renderHud(); }
+    if(tut) lauschi('sad','Das klang anders. Merk dir, wo welcher Klang war, und probier weiter!',7000); else
     lauschi('sad', lost>=3?`Schade, die ${lost}er-Serie ist vorbei. Toll war sie trotzdem!`:pick(L_MISS));
     await sleep(800);
     setState(a,''); setState(i,'');
@@ -1154,9 +1213,20 @@ function badgeHtml(list,col,delay0){
   return `<div class="badges">`+list.map((x,k)=>`<span class="badge" style="--c:${col};animation-delay:${(delay0+k*.18).toFixed(2)}s" title="${esc(x.d)}"><i>${x.i}</i>${esc(x.n)}${x.d?` <small>${esc(x.d)}</small>`:''}</span>`).join('')+`</div>`;
 }
 function finish(early,reason){
-  stopTimer(); peek=false;
+  stopTimer(); peek=false; closeMenu();
   const rank=document.getElementById('rank'); rank.innerHTML='';
   if(early){ stopAll(); first=null; lock=true; }
+  if(ctxMode.type==='tutorial'){
+    lau.classList.add('front');
+    if(!early){ confetti(90); lauschi('party','Du kannst es! Jetzt geht’s richtig los.',5000); }
+    document.getElementById('endTitle').textContent = early ? 'Übungsrunde beendet' : 'Super, du kannst es!';
+    document.getElementById('endSub').textContent='So geht DuEttO: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
+    document.getElementById('endStars').innerHTML = early ? '' : starsHtml(3);
+    document.getElementById('endReward').innerHTML=''; const r=document.getElementById('endRec'); r.textContent=''; r.style.display='none';
+    ['nextBtn','mapBtn','shareResBtn','setupBtn'].forEach(id=>document.getElementById(id).hidden=true);
+    setEndMain(document.getElementById('againBtn'),'Los geht’s ▶');
+    document.getElementById('end').classList.remove('hidden'); placeLauschi(); return;
+  }
   const timeout=reason==='timeout', done=!early, stars=done?calcStars():0;
   const recEl=document.getElementById('endRec'), old=getRec(), best=Math.max(...points), bp=points.indexOf(best);
   let isNew=false;
@@ -1202,20 +1272,30 @@ function finish(early,reason){
   // Sterne, Belohnungen, Album, Tages-Rätsel und Hörreise
   document.getElementById('endStars').innerHTML = done ? starsHtml(stars) : '';
   const extra = done ? afterGame(stars) : {lines:[],team:[]};
-  document.getElementById('endReward').innerHTML = extra.lines.map(esc).join('<br>');
+  document.getElementById('endReward').innerHTML = !extra.lines.length ? '' : esc(extra.lines[0])
+    + (extra.lines.length>1 ? `<details><summary>Mehr anzeigen (${extra.lines.length-1})</summary>${extra.lines.slice(1).map(esc).join('<br>')}</details>` : '');
   if(extra.team.length){ const li=document.createElement('li');
     li.innerHTML=`<span style="color:#ffd84a">Extra-Abzeichen</span>`+badgeHtml(extra.team.map(id=>({id,i:BADGE[id].i,n:BADGE[id].n,d:''})),'#ffd84a',.9); rank.appendChild(li); }
+  document.getElementById('setupBtn').hidden=false;
   const jIdx=ctxMode.type==='journey'?ctxMode.idx:-1, nb=document.getElementById('nextBtn');
   nb.hidden=!(jIdx>=0 && stars>0 && jIdx<STATIONS.length-1);
   if(!nb.hidden) nb.textContent=`Weiter: Station ${jIdx+2} ${STATIONS[jIdx+1].w.icon} ▶`;
   document.getElementById('mapBtn').hidden = jIdx<0;
   const sv=getDaily();
   document.getElementById('shareResBtn').hidden = !(ctxMode.type==='daily' && sv && sv.date===dailyInfo().key);
-  document.getElementById('againBtn').textContent = ctxMode.type==='daily' ? 'Nochmal üben' : 'Nochmal spielen';
+  const ag=document.getElementById('againBtn');
+  ag.textContent = ctxMode.type==='daily' ? 'Nochmal üben' : 'Nochmal spielen';
+  if(!nb.hidden){ setEndMain(nb); document.querySelector('#end .endrow').prepend(ag); ag.className=''; } else setEndMain(ag);
   document.getElementById('end').classList.remove('hidden');
   placeLauschi();
 }
 
+// Ergebnis: genau ein großer Hauptknopf, alles andere klein darunter
+function setEndMain(btn,text){
+  const main=document.getElementById('endMain'), row=document.querySelector('#end .endrow');
+  [...main.children].forEach(b=>{ if(b!==btn){ b.className=''; row.prepend(b); } });
+  btn.className='go'; if(text) btn.textContent=text; main.appendChild(btn);
+}
 // =====================================================================================
 // Neu: Spielarten (Tages-Rätsel, Hörreise, Zeitjagd, Herzen), Sterne, Album, Lauschis Schrank,
 // Ton-Bild-Paare, Instrumenten-Paare und der Lauschi-Ohr-Joker
@@ -1317,7 +1397,7 @@ function starsHtml(n){ return `<span class="sr" style="position:absolute;left:-9
 
 // ---------- Anzeige über dem Spielfeld: Uhr, Herzen, Joker ----------
 function renderHud(){
-  const h=document.getElementById('hud'); if(!cards.length){ h.innerHTML=''; return; }
+  const h=document.getElementById('hud'); if(!cards.length || ctxMode.type==='tutorial'){ h.innerHTML=''; return; }
   const parts=[];
   if(ctxMode.type==='daily') parts.push(`<span class="chip">📅 Tages-Rätsel Nr. ${dailyInfo().no}</span>`);
   if(ctxMode.type==='journey'){ const S=STATIONS[ctxMode.idx]; parts.push(`<span class="chip">${S.w.icon} ${esc(S.w.name)} · Station ${ctxMode.idx+1}</span>`); }
@@ -1358,7 +1438,7 @@ function heartsHelp(){
 let timerId=null, lastTick=0;
 function startTimer(){ stopTimer(); lastTick=performance.now(); timerId=setInterval(tick,200); updTime(); }
 function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
-function isPaused(){ return lock || document.hidden || ['setup','end','bye','share','journey','album','help'].some(id=>!document.getElementById(id).classList.contains('hidden')); }
+function isPaused(){ return lock || document.hidden || ['home','setup','end','bye','share','journey','album','help'].some(id=>!document.getElementById(id).classList.contains('hidden')); }
 function tick(){
   const now=performance.now(), dt=(now-lastTick)/1000; lastTick=now;
   if(isPaused()) return;
@@ -1452,7 +1532,7 @@ function addStars(n){
 }
 function nextRewardText(){ const nx=TUNE.rewards.find(r=>r.at>meta.stars); return nx?` Noch ${nx.at-meta.stars} bis: ${nx.n}.`:''; }
 function wearClasses(){ const c=[]; if(meta.wear.head&&hasReward(meta.wear.head)) c.push('w-'+meta.wear.head); ['bow','glasses','gold'].forEach(id=>{ if(meta.wear[id]&&hasReward(id)) c.push('w-'+id); }); return c; }
-function applyWear(){ [lau,document.getElementById('albumLau')].forEach(e=>{ if(!e) return; e.classList.remove('w-cap','w-crown','w-bow','w-glasses','w-gold'); e.classList.add(...wearClasses()); }); }
+function applyWear(){ [lau,document.getElementById('albumLau'),document.getElementById('homeLau')].forEach(e=>{ if(!e) return; e.classList.remove('w-cap','w-crown','w-bow','w-glasses','w-gold'); e.classList.add(...wearClasses()); }); }
 
 // ---------- Abzeichen-Album: verdiente Abzeichen bleiben, fehlende stehen grau mit Hinweis da ----------
 const BADGES=[
@@ -1549,15 +1629,16 @@ const POOLNAMES={melody:'Melodien',noise:'Geräusche',math:'Rechnen',vehicle:'Ve
 function saveCfg(){ const o={}; ['players','pairs','pools','layout','mathop','mascot','clip','mode','levels'].forEach(k=>o[k]=cfg[k]); ls.set('duetto_cfg',o); }
 function syncSetupUI(){
   const ib=document.getElementById('instrToggle'), ok=hasReward('instr');
-  ib.disabled=!ok; ib.textContent=ok?'Instrumente':`🔒 Instrumente (${rewardAt('instr')} ⭐)`;
+  ib.disabled=!ok; ib.textContent=ok?'Instrumente':`🔒 ab ${rewardAt('instr')} ⭐`; ib.title=ok?'':'Instrumente: wird mit Sternen freigeschaltet';
   if(!ok) cfg.pools=cfg.pools.filter(p=>p!=='instr');
   if(!cfg.pools.length) cfg.pools=['melody'];
   document.querySelectorAll('#setup .seg[data-key]').forEach(seg=>{ const v=cfg[seg.dataset.key];
     seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', seg.dataset.multi ? v.includes(b.dataset.v) : String(v)===b.dataset.v)); });
   renderLevels(); updClip(); refreshTiles();
 }
+const tutPending=()=>!ls.get('duetto_tut',0) && !readDays();
 function refreshTiles(){
-  document.getElementById('qsSub').textContent=`${cfg.players} Spieler · ${cfg.pairs*2} Knöpfe · ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`+(cfg.mode==='time'?' · ⏱️':cfg.mode==='hearts'?' · ❤️':'');
+  document.getElementById('qsSub').textContent= tutPending() ? 'Erste Runde: Lauschi zeigt dir, wie es geht' : 'wie beim letzten Mal: '+`${cfg.players} Spieler · ${cfg.pairs*2} Knöpfe · ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`+(cfg.mode==='time'?' · ⏱️':cfg.mode==='hearts'?' · ❤️':'');
   const di=dailyInfo(), sv=getDaily(), done=sv&&sv.date===di.key;
   document.getElementById('dailyBtn').classList.toggle('done',!!done);
   document.getElementById('dailySub').textContent= done ? `✅ Nr. ${di.no} geschafft: ${'⭐'.repeat(sv.stars)} · ${sv.moves} Versuche` : `Nr. ${di.no} · heute neu, für alle gleich`;
@@ -1571,35 +1652,45 @@ function startFree(){ ctxMode={type:'free'}; cfg.sp=null; freeCfg=clone(cfg); sa
 function startSpecial(ctxNew,over){
   if(ctxMode.type==='free') freeCfg=clone(cfg);
   ctxMode=ctxNew; Object.assign(cfg,{sp:null,mode:'classic'},over);
-  ['journey','album','setup','end','bye'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  ['home','journey','album','setup','end','bye'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   lau.classList.remove('front'); lau.style.visibility='';
   start();
 }
 function startJourney(i){ const S=STATIONS[i].s; startSpecial({type:'journey',idx:i},{pairs:S.pairs,pools:S.pools.slice(),layout:S.layout||'chess',mode:S.mode||'classic',sp:S.sp||null}); }
 function startDaily(){ const di=dailyInfo(); startSpecial({type:'daily'},{pairs:di.spec.pairs,pools:di.spec.pools.slice(),layout:'chess',mode:'classic'}); }
-function openSetup(){
-  stopAll(); stopTimer(); peek=false;
+function startTutorial(){ ls.set('duetto_tut',1); startSpecial({type:'tutorial'},{players:1,pairs:2,pools:['melody'],layout:'plain',mascot:'on'}); }
+// Startbildschirm: ruhig, ein großer Knopf. „Eigenes Spiel“ ist ein eigener Bildschirm.
+function openHome(){
+  stopAll(); stopTimer(); peek=false; closeMenu();
   lau.classList.remove('front'); lau.style.visibility='';
-  ['end','bye','journey','album'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  ['end','bye','journey','album','setup'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   if(freeCfg) Object.assign(cfg,clone(freeCfg));
   ctxMode={type:'free'};
   syncSetupUI(); showDays();
-  document.getElementById('setup').classList.remove('hidden');
+  document.getElementById('home').classList.remove('hidden');
 }
-document.getElementById('qsBtn').onclick=startFree;
+function openSetup(){
+  syncSetupUI();
+  document.getElementById('home').classList.add('hidden');
+  const ov=document.getElementById('setup'); ov.classList.remove('hidden'); ov.scrollTop=0;
+}
+document.getElementById('customBtn').onclick=openSetup;
+document.getElementById('setupBack').onclick=()=>{ document.getElementById('setup').classList.add('hidden'); refreshTiles(); document.getElementById('home').classList.remove('hidden'); };
+document.getElementById('qsBtn').onclick=()=>tutPending()?startTutorial():startFree();
 document.getElementById('dailyBtn').onclick=startDaily;
 document.getElementById('journeyBtn').onclick=openJourney;
 document.getElementById('albumBtn').onclick=openAlbum;
 document.getElementById('journeyClose').onclick=()=>{ document.getElementById('journey').classList.add('hidden'); refreshTiles(); };
 document.getElementById('albumClose').onclick=()=>{ document.getElementById('album').classList.add('hidden'); refreshTiles(); };
 document.getElementById('nextBtn').onclick=()=>startJourney(ctxMode.idx+1);
-document.getElementById('mapBtn').onclick=()=>{ openSetup(); openJourney(); };
+document.getElementById('mapBtn').onclick=()=>{ openHome(); openJourney(); };
 document.getElementById('shareResBtn').onclick=shareDaily;
 // Als App (eigene Adresse): diese Adresse teilen. Im Claude-Artefakt: den Artefakt-Link.
 const APP_URL=(location.protocol.startsWith('http') && !/claude/i.test(location.hostname))
   ? location.origin+location.pathname.replace(/index\.html$/,'')
   : 'https://claude.ai/artifact/P4gZmnSJF4pV5LBSTgm8bW';
 freeCfg=clone(cfg);
+document.getElementById('homeLau').innerHTML=lau.querySelector('svg').outerHTML;
 syncSetupUI(); applyWear();
 // Anleitung: über die Knöpfe „So geht's“, beim allerersten Öffnen einmal von selbst
 function openHelp(){
@@ -1613,7 +1704,6 @@ document.getElementById('helpBtn2').onclick=openHelp;
 document.getElementById('helpClose').onclick=closeHelp;
 document.getElementById('help').addEventListener('click',e=>{ if(e.target.id==='help') closeHelp(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.getElementById('help').classList.contains('hidden')) closeHelp(); });
-if(!ls.get('duetto_help_seen',0)) openHelp();
 
 document.getElementById('startBtn').onclick=startFree;
 /* Spiel teilen */
@@ -1640,16 +1730,23 @@ document.getElementById('startBtn').onclick=startFree;
   document.getElementById('shClose').onclick=()=>ov.classList.add('hidden');
   ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.add('hidden'); });
 })();
-document.getElementById('againBtn').onclick=()=>{ lau.style.visibility=''; document.getElementById('end').classList.add('hidden'); if(runCfg) Object.assign(cfg,clone(runCfg)); start(); };
-document.getElementById('setupBtn').onclick=openSetup;
+document.getElementById('againBtn').onclick=()=>{ if(ctxMode.type==='tutorial'){ openHome(); return; } lau.style.visibility=''; document.getElementById('end').classList.add('hidden'); if(runCfg) Object.assign(cfg,clone(runCfg)); start(); };
+document.getElementById('setupBtn').onclick=openHome;
 document.getElementById('endQuitBtn').onclick=()=>{ lau.classList.remove('front'); lau.style.visibility='';
   stopAll(); stopTimer(); peek=false; document.getElementById('end').classList.add('hidden');
   board.innerHTML=''; cards=[]; msg.textContent=''; document.getElementById('players').innerHTML=''; document.getElementById('hud').innerHTML='';
   document.getElementById('bye').classList.remove('hidden');
   try{ window.close(); }catch(e){}
 };
-document.getElementById('restartBtn').onclick=openSetup;
-document.getElementById('newBtn').onclick=openSetup;
+document.getElementById('restartBtn').onclick=openHome;
+document.getElementById('newBtn').onclick=openHome;
+// Menü ☰ im Spiel
+const menuEl=document.getElementById('menu'), menuBtn=document.getElementById('menuBtn');
+function closeMenu(){ if(!menuEl) return; menuEl.hidden=true; menuBtn.setAttribute('aria-expanded','false'); }
+menuBtn.onclick=e=>{ e.stopPropagation(); menuEl.hidden=!menuEl.hidden; menuBtn.setAttribute('aria-expanded',String(!menuEl.hidden)); };
+menuEl.addEventListener('click',e=>{ if(e.target.closest('#quitBtn')||e.target.closest('#hintBtn')){ setTimeout(()=>{ if(!quitTimer && !e.target.closest('#hintBtn')) closeMenu(); },0); return; } closeMenu(); });
+document.addEventListener('click',e=>{ if(!menuEl.hidden && !e.target.closest('footer')) closeMenu(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
 // Spiel beenden: erster Klick fragt nach, zweiter Klick innerhalb von 4 s beendet
 let quitTimer=null;
 document.getElementById('quitBtn').onclick=e=>{
