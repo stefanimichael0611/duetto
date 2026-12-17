@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="DuEttO">
-<title>DuEttO – See it. Hear it. Match it.</title>
-<meta name="claude:search" content="DuEttO ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Eule Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
+<meta name="apple-mobile-web-app-title" content="Lauschi">
+<title>Lauschi – Hören. Merken. Paare finden.</title>
+<meta name="claude:search" content="Lauschi ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
 
 <style>
   :root{
@@ -197,7 +197,7 @@
   #lauschi.front{z-index:12}
   #lauschi.off{display:none}
   #lauschi svg{display:block;width:clamp(140px,16vw,290px);height:auto;overflow:visible}
-  /* Sprechblase steht über der Eule, rechtsbündig, und reicht nach links in den freien Rand */
+  /* Sprechblase steht über dem Reh, rechtsbündig, und reicht nach links in den freien Rand */
   #lauschi .bub{position:absolute;right:0;bottom:calc(100% + 14px);width:max-content;background:#fff;color:#12262a;
     border-radius:24px;padding:.6em 1em;font-weight:800;line-height:1.25;font-size:clamp(24px,2.9vw,46px);
     max-width:620px;opacity:0;transform:translateY(8px) scale(.9);transform-origin:85% 100%;
@@ -209,7 +209,8 @@
   #lauschi .owl{transform-origin:50% 100%;transform-box:fill-box}
   #lauschi .lid,#lauschi .wing{transform-box:fill-box;transition:transform .2s}
   #lauschi .lid{transform-origin:50% 0;transform:scaleY(0)}
-  #lauschi .wl{transform-origin:100% 20%} #lauschi .wr{transform-origin:0 20%}
+  #lauschi .wl{transform-origin:100% 95%} #lauschi .wr{transform-origin:0 95%}
+  #lauschi.sad .wl{transform:rotate(-40deg)} #lauschi.sad .wr{transform:rotate(40deg)}
   #lauschi .pup{transition:transform .25s}
   #lauschi.happy .owl{animation:hop .5s 2}
   #lauschi.party .owl{animation:hop .42s 5}
@@ -302,7 +303,7 @@
   .bcell.miss i{filter:grayscale(1);opacity:.35}
   .lauwear .acc{display:none}
   .lauwear.w-cap .acc-cap,.lauwear.w-crown .acc-crown,.lauwear.w-glasses .acc-glasses,.lauwear.w-bow .acc-bow{display:inline}
-  .lauwear.w-gold .hp{fill:#ffd84a;stroke:#b8860b} .lauwear.w-gold .hpb{stroke:#ffd84a}
+  .lauwear.w-gold .acc-gold{display:inline}
   /* Anleitung „So geht's“ */
   .sethead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .sethead h2{margin:0}
@@ -480,7 +481,7 @@
 </head>
 <body>
 <header>
-  <h1><em style="font-style:normal;white-space:nowrap"><b class="c1">D</b>u<b class="c2">E</b>tt<b class="c3">O</b></em> <span><b class="c1">See it.</b> <b class="c2">Hear it.</b> <b class="c3">Match it.</b></span></h1>
+  <h1><em style="font-style:normal;white-space:nowrap"><b class="c1">L</b>au<b class="c2">s</b>ch<b class="c3">i</b></em> <span><b class="c1">Hören.</b> <b class="c2">Merken.</b> <b class="c3">Paare finden.</b></span></h1>
   <div class="players" id="players"></div>
 </header>
 <button id="appShare" type="button" aria-label="App teilen"><span aria-hidden="true">📤</span> App teilen</button>
@@ -500,27 +501,29 @@
 
 <div id="lauschi" class="off lauwear" aria-live="polite">
   <svg viewBox="0 0 100 112" aria-hidden="true"><g class="owl">
-    <polygon points="20,34 27,8 40,27" fill="#6e4127"/><polygon points="80,34 73,8 60,27" fill="#6e4127"/>
-    <ellipse class="wing wl" cx="17" cy="72" rx="9" ry="20" fill="#6e4127"/><ellipse class="wing wr" cx="83" cy="72" rx="9" ry="20" fill="#6e4127"/>
-    <ellipse cx="50" cy="66" rx="35" ry="40" fill="#8a5a3c"/>
-    <ellipse cx="50" cy="80" rx="22" ry="23" fill="#ecd3ab"/>
-    <path d="M40 74q5 4 10 0q5 4 10 0M37 84q6 4 13 0q7 4 13 0" stroke="#c9a77a" stroke-width="1.6" fill="none"/>
-    <circle cx="36" cy="52" r="13" fill="#fff"/><circle cx="64" cy="52" r="13" fill="#fff"/>
-    <g class="pup"><circle cx="36" cy="53" r="6.5" fill="#1d1d1d"/><circle cx="64" cy="53" r="6.5" fill="#1d1d1d"/>
-      <circle cx="38.5" cy="50.5" r="2" fill="#fff"/><circle cx="66.5" cy="50.5" r="2" fill="#fff"/></g>
-    <rect class="lid" x="22" y="38" width="28" height="14" rx="3" fill="#8a5a3c"/><rect class="lid" x="50" y="38" width="28" height="14" rx="3" fill="#8a5a3c"/>
-    <polygon points="45,62 55,62 50,71" fill="#f4a23c"/>
-    <path class="hpb" d="M14 56Q50 -8 86 56" stroke="#3cc8f5" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect class="hp" x="6" y="46" width="13" height="22" rx="6" fill="#3cc8f5" stroke="#1d7fa3" stroke-width="1.5"/>
-    <rect class="hp" x="81" y="46" width="13" height="22" rx="6" fill="#3cc8f5" stroke="#1d7fa3" stroke-width="1.5"/>
-    <ellipse cx="40" cy="106" rx="7" ry="3.5" fill="#f4a23c"/><ellipse cx="60" cy="106" rx="7" ry="3.5" fill="#f4a23c"/>
+    <rect x="37" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/><rect x="56.5" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/>
+    <ellipse cx="40.2" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/><ellipse cx="59.8" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/>
+    <ellipse cx="50" cy="84" rx="23" ry="15" fill="#C98A4B"/><ellipse cx="50" cy="89" rx="12" ry="8" fill="#F3E2C8"/>
+    <circle cx="32" cy="81" r="2" fill="#FFF6E8"/><circle cx="36" cy="75" r="1.6" fill="#FFF6E8"/><circle cx="68" cy="81" r="2" fill="#FFF6E8"/><circle cx="64" cy="75" r="1.6" fill="#FFF6E8"/>
+    <g class="wing wl"><path d="M34 37C26 20 14 10 3 10C3 24 14 41 31 47Z" fill="#B8743A"/><path d="M32 39C25 25 16 16 8 15C9 26 17 38 29 43Z" fill="#F6D2B8"/></g>
+    <g class="wing wr"><path d="M66 37C74 20 86 10 97 10C97 24 86 41 69 47Z" fill="#B8743A"/><path d="M68 39C75 25 84 16 92 15C91 26 83 38 71 43Z" fill="#F6D2B8"/></g>
+    <ellipse cx="50" cy="50" rx="25" ry="25" fill="#C98A4B"/>
+    <circle cx="44" cy="32" r="1.7" fill="#FFF6E8"/><circle cx="56" cy="31" r="1.7" fill="#FFF6E8"/><circle cx="50" cy="36" r="1.3" fill="#FFF6E8"/>
+    <circle cx="39" cy="49" r="8.5" fill="#fff"/><circle cx="61" cy="49" r="8.5" fill="#fff"/>
+    <g class="pup"><circle cx="39" cy="50" r="6.3" fill="#2B1E18"/><circle cx="61" cy="50" r="6.3" fill="#2B1E18"/>
+      <circle cx="41.4" cy="47.6" r="2.1" fill="#fff"/><circle cx="63.4" cy="47.6" r="2.1" fill="#fff"/></g>
+    <rect class="lid" x="29.5" y="40" width="19" height="10" rx="3" fill="#C98A4B"/><rect class="lid" x="51.5" y="40" width="19" height="10" rx="3" fill="#C98A4B"/>
+    <ellipse cx="32.5" cy="59" rx="3.8" ry="2.3" fill="#F2A7A0"/><ellipse cx="67.5" cy="59" rx="3.8" ry="2.3" fill="#F2A7A0"/>
+    <ellipse cx="50" cy="64.5" rx="12" ry="10.5" fill="#F3E2C8"/><ellipse cx="50" cy="59.5" rx="5" ry="3.4" fill="#3A2A22"/>
+    <path d="M46 65.5Q50 69 54 65.5" stroke="#3A2A22" stroke-width="1.5" fill="none" stroke-linecap="round"/>
     <!-- Lauschis Schrank: wird mit gesammelten Sternen freigeschaltet -->
-    <g class="acc acc-bow"><polygon points="50,79 38,72 38,86" fill="#f05ab4"/><polygon points="50,79 62,72 62,86" fill="#f05ab4"/><circle cx="50" cy="79" r="3.2" fill="#b8327c"/></g>
-    <g class="acc acc-glasses"><rect x="22" y="44" width="27" height="15" rx="6" fill="#151515"/><rect x="51" y="44" width="27" height="15" rx="6" fill="#151515"/>
-      <rect x="48" y="48" width="4" height="2.5" fill="#151515"/><path d="M26 48h7M55 48h7" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/></g>
-    <g class="acc acc-cap"><polygon points="41,25 50,1 59,25" fill="#f05ab4" stroke="#b8327c" stroke-width="1"/><path d="M45 13L55 13M43 19L57 19" stroke="#ffd84a" stroke-width="2"/><circle cx="50" cy="2" r="3.6" fill="#ffd84a"/></g>
-    <g class="acc acc-crown"><path d="M35 25L35 10L42.5 17L50 6L57.5 17L65 10L65 25Z" fill="#ffd84a" stroke="#b8860b" stroke-width="1.2"/>
-      <circle cx="50" cy="19" r="2.4" fill="#f05ab4"/><circle cx="41" cy="21" r="1.8" fill="#3cc8f5"/><circle cx="59" cy="21" r="1.8" fill="#3cc8f5"/></g>
+    <g class="acc acc-gold"><path d="M33 71Q50 80 67 71" stroke="#E84F8A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="80" r="4.6" fill="#ffd84a" stroke="#b8860b" stroke-width="1.1"/><path d="M47.5 81.5h5" stroke="#b8860b" stroke-width="1.1"/></g>
+    <g class="acc acc-bow"><polygon points="50,75 40,69.5 40,80.5" fill="#f05ab4"/><polygon points="50,75 60,69.5 60,80.5" fill="#f05ab4"/><circle cx="50" cy="75" r="2.8" fill="#b8327c"/></g>
+    <g class="acc acc-glasses"><rect x="29" y="42" width="20" height="14" rx="5" fill="#151515"/><rect x="51" y="42" width="20" height="14" rx="5" fill="#151515"/>
+      <rect x="48" y="46" width="4" height="2.5" fill="#151515"/><path d="M32 46h6M54 46h6" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/></g>
+    <g class="acc acc-cap"><polygon points="41,28 50,4 59,28" fill="#f05ab4" stroke="#b8327c" stroke-width="1"/><path d="M45 16L55 16M43 22L57 22" stroke="#ffd84a" stroke-width="2"/><circle cx="50" cy="5" r="3.6" fill="#ffd84a"/></g>
+    <g class="acc acc-crown"><path d="M36 29L36 15L43 22L50 10L57 22L64 15L64 29Z" fill="#ffd84a" stroke="#b8860b" stroke-width="1.2"/>
+      <circle cx="50" cy="22" r="2.4" fill="#f05ab4"/><circle cx="41.5" cy="25" r="1.8" fill="#3cc8f5"/><circle cx="58.5" cy="25" r="1.8" fill="#3cc8f5"/></g>
   </g></svg>
   <div class="bub" id="bub"></div>
 </div>
@@ -528,8 +531,8 @@
 <div class="overlay" id="home">
   <div class="card big home">
     <div class="lauwear" id="homeLau" aria-hidden="true"></div>
-    <h2 class="hometitle"><b class="c1">D</b>u<b class="c2">E</b>tt<b class="c3">O</b></h2>
-    <p class="homesub">Hören, merken, Paare finden.</p>
+    <h2 class="hometitle"><b class="c1">L</b>au<b class="c2">s</b>ch<b class="c3">i</b></h2>
+    <p class="homesub">Hören. Merken. Paare finden.</p>
     <p class="daynote" id="dayNote"></p>
     <button type="button" class="play" id="qsBtn"><span>▶ Spielen</span><small id="qsSub"></small></button>
     <div class="modes">
@@ -569,7 +572,7 @@
     <details class="more"><summary>Mehr Optionen</summary>
       <div class="row"><label>Spielfeld-Orientierung</label>
         <div class="seg grid3" data-key="layout"><button data-v="chess" class="on">Schachbrett</button><button data-v="symbols">Farben &amp; Zahlen</button><button data-v="clock">Uhr</button><button data-v="house">Häuser</button><button data-v="numbers">Nummern</button><button data-v="plain">Schlicht</button></div></div>
-      <div class="row"><label>Eule Lauschi feuert an</label>
+      <div class="row"><label>Reh Lauschi feuert an</label>
         <div class="seg" data-key="mascot"><button data-v="on" class="on">An</button><button data-v="off">Aus</button></div></div>
       <div class="row"><label>Eigene Sounds (mp3, wav, ogg) – je Datei ein Paar</label>
       <div class="seg"><label class="filebtn">+ Dateien hinzufügen<input type="file" id="fileIn" accept="audio/*" multiple hidden></label><button type="button" id="clearOwn">Alle löschen</button></div>
@@ -598,7 +601,7 @@
 <div class="overlay hidden" id="bye">
   <div class="card endcard" style="text-align:center">
     <h2>Danke fürs Spielen!</h2>
-    <p>Bis zum nächsten DuEttO. Du kannst dieses Fenster jetzt schließen.</p>
+    <p>Bis zum nächsten Mal, sagt Lauschi. Du kannst dieses Fenster jetzt schließen.</p>
     <button class="go" id="restartBtn">Zum Start</button>
     <div class="endrow"><button class="shareOpen" type="button">Spiel teilen</button></div>
   </div>
@@ -937,7 +940,7 @@ function genMath(n){
   return out;
 }
 
-// ---------- Spielspaß: Punkte, Serien, Rekord, Tages-Serie, Eule Lauschi ----------
+// ---------- Spielspaß: Punkte, Serien, Rekord, Tages-Serie, Reh Lauschi ----------
 const pick=a=>a[rnd(a.length)];
 const lau=document.getElementById('lauschi'), bub=document.getElementById('bub');
 let lauT=null, moodT=null;
@@ -964,7 +967,7 @@ function placeLauschi(){
   if(!below){ top=br.bottom-oh*1.02; }
   else { const f=document.querySelector('footer').getBoundingClientRect(); left=8; top=f.bottom+8; }
   lau.style.left=(left+window.scrollX)+'px'; lau.style.top=(top+window.scrollY)+'px';
-  // Sprechblase: so breit, wie links neben dem Spielfeld Platz ist (rechte Kante über der Eule)
+  // Sprechblase: so breit, wie links neben dem Spielfeld Platz ist (rechte Kante über dem Reh)
   const room = below ? window.innerWidth-left-ow-30 : left+ow-10;
   bub.style.maxWidth=Math.max(170,Math.min(620,room))+'px';
   bub.style.fontSize = room<330 ? Math.max(15,Math.round(room/11))+'px' : '';   // schmaler Rand: kleinere Schrift, damit nichts übersteht
@@ -996,7 +999,7 @@ function celebrate(elA,elB,col,n){
       const sp=mk('spark'+(j%3===0?' star':''),x,y); sp.style.setProperty('--dx',Math.cos(ang)*dist+'px'); sp.style.setProperty('--dy',Math.sin(ang)*dist+'px');
       sp.style.animationDelay=(k*.06)+'s'; if(j%4===0) sp.style.background='#fff'; }
   });
-  const words=['Treffer!','Paar!','DuEttO!','Super!'];
+  const words=['Treffer!','Paar!','Volltreffer!','Super!'];
   const ban=mk('banner',0,0); ban.style.left='50%'; ban.style.top='42%';
   ban.textContent = n>=2 ? `🔥 ${n}er-Serie!` : pick(words);
   if(cfg.players>1){ const sm=document.createElement('small'); sm.textContent=pname(cur); ban.appendChild(sm); }
@@ -1347,7 +1350,7 @@ function finish(early,reason){
     lau.classList.add('front');
     if(!early){ confetti(90); lauschi('party','Du kannst es! Jetzt geht’s richtig los.',5000); }
     document.getElementById('endTitle').textContent = early ? 'Übungsrunde beendet' : 'Super, du kannst es!';
-    document.getElementById('endSub').textContent='So geht DuEttO: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
+    document.getElementById('endSub').textContent='So geht Lauschi: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
     document.getElementById('endStars').innerHTML = early ? '' : starsHtml(3);
     document.getElementById('endReward').innerHTML=''; const r=document.getElementById('endRec'); r.textContent=''; r.style.display='none';
     ['nextBtn','mapBtn','shareResBtn','setupBtn'].forEach(id=>document.getElementById(id).hidden=true);
@@ -1438,7 +1441,7 @@ const TUNE={
   dailyStart:'2026-01-01',   // Tages-Rätsel Nr. 1
   // Belohnungen nach gesammelten Sternen
   rewards:[ {at:3,id:'cap',n:'Partyhut',slot:'head'}, {at:8,id:'instr',n:'Klangpaket „Instrumente“',pool:true},
-    {at:15,id:'bow',n:'Fliege'}, {at:25,id:'glasses',n:'Sonnenbrille'}, {at:40,id:'crown',n:'Krone',slot:'head'}, {at:60,id:'gold',n:'Goldene Kopfhörer'} ]
+    {at:15,id:'bow',n:'Fliege'}, {at:25,id:'glasses',n:'Sonnenbrille'}, {at:40,id:'crown',n:'Krone',slot:'head'}, {at:60,id:'gold',n:'Goldenes Glöckchen'} ]
 };
 const ls={ get(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:v; }catch(e){ return def; } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
@@ -1596,7 +1599,7 @@ const getDaily=()=>ls.get('duetto_daily',null);
 async function shareDaily(){
   const sv=getDaily(); if(!sv) return;
   const rows=[]; for(let k=0;k<sv.grid.length;k+=8) rows.push(sv.grid.slice(k,k+8).map(x=>x?'🟩':'⬜').join(''));
-  const txt=`DuEttO Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
+  const txt=`Lauschi Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
   const b=document.getElementById('shareResBtn');
   if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
@@ -1667,7 +1670,7 @@ const BADGES=[
   ['fire','🔥','Feuer-Serie','Finde 3 Paare hintereinander.'],
   ['rocket','🚀','Serien-Rakete','Finde 5 Paare hintereinander.'],
   ['perfect','🎯','Fehlerfrei','Mindestens 2 Paare ohne einen Fehlgriff.'],
-  ['owl','🦉','Gut gemerkt','Finde eine schon gehörte Stelle wieder.'],
+  ['owl','🦌','Gut gemerkt','Finde eine schon gehörte Stelle wieder.'],
   ['brain','🧠','Gedächtnis-Profi','Finde 2-mal eine schon gehörte Stelle wieder.'],
   ['comeback','💪','Nicht aufgegeben','Triff nach 3 Fehlversuchen in Folge.'],
   ['lucky','🍀','Glückspilz','Finde ein Paar auf Anhieb.'],
@@ -1837,12 +1840,12 @@ document.getElementById('startBtn').onclick=startFree;
 /* Spiel teilen */
 (function(){
   const URL_=APP_URL;
-  const TXT='Probier mal DuEttO – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist DuEttO wie eine App immer griffbereit. ';
+  const TXT='Probier mal Lauschi – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist Lauschi wie eine App immer griffbereit. ';
   const ov=document.getElementById('share'), cp=document.getElementById('shCopy'), inp=document.getElementById('shUrl'), more=document.getElementById('shMore');
   document.getElementById('shWa').href='https://wa.me/?text='+encodeURIComponent(TXT+URL_);
-  document.getElementById('shMail').href='mailto:?subject='+encodeURIComponent('DuEttO – See it. Hear it. Match it.')+'&body='+encodeURIComponent(TXT+URL_);
+  document.getElementById('shMail').href='mailto:?subject='+encodeURIComponent('Lauschi – Hören. Merken. Paare finden.')+'&body='+encodeURIComponent(TXT+URL_);
   inp.value=URL_; inp.onclick=()=>inp.select();
-  if(navigator.share){ more.hidden=false; more.onclick=()=>{ navigator.share({title:'DuEttO',text:TXT,url:URL_}).catch(()=>{}); }; }
+  if(navigator.share){ more.hidden=false; more.onclick=()=>{ navigator.share({title:'Lauschi',text:TXT,url:URL_}).catch(()=>{}); }; }
   cp.onclick=async()=>{
     let ok=false;
     try{ await navigator.clipboard.writeText(URL_); ok=true; }catch(e){ try{ inp.focus(); inp.select(); ok=document.execCommand('copy'); }catch(e2){} }
@@ -1852,7 +1855,7 @@ document.getElementById('startBtn').onclick=startFree;
   document.querySelectorAll('.shareOpen').forEach(b=>b.onclick=()=>ov.classList.remove('hidden'));
   // App teilen oben rechts: auf dem Handy direkt das Teilen-Menü, sonst das Teilen-Fenster
   document.getElementById('appShare').onclick=()=>{
-    if(navigator.share) navigator.share({title:'DuEttO – See it. Hear it. Match it.',text:TXT,url:URL_}).catch(e=>{ if(e&&e.name!=='AbortError') ov.classList.remove('hidden'); });
+    if(navigator.share) navigator.share({title:'Lauschi – Hören. Merken. Paare finden.',text:TXT,url:URL_}).catch(e=>{ if(e&&e.name!=='AbortError') ov.classList.remove('hidden'); });
     else ov.classList.remove('hidden');
   };
   document.getElementById('shClose').onclick=()=>ov.classList.add('hidden');
