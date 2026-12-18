@@ -506,6 +506,13 @@
   .bcell .who{font-size:12px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text);white-space:nowrap}
   .bcell .who b{display:inline;font-size:12px;margin:0;color:var(--gold)}
   .bcell .who.old{background:transparent;color:var(--muted)}
+  /* Version 1.5.4: Namens-Knöpfe im Album */
+  .whotabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  .whotabs button{font:inherit;font-size:clamp(14px,1.5vw,18px);padding:7px 14px;border-radius:999px;border:2px solid var(--wc,var(--line));background:transparent;color:var(--text);cursor:pointer}
+  .whotabs button b{color:var(--wc,var(--text))}
+  .whotabs button.on{background:var(--wc,var(--gold));color:#fff}
+  .whotabs button.on b{color:#fff}
+  .whotabs button[data-who=""].on{background:var(--soft);color:var(--text);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -664,7 +671,7 @@
   <div class="card big">
     <h2>📒 Album</h2>
     <div class="albumtop"><div class="lauwear" id="albumLau"></div><div class="info" id="albumInfo"></div></div>
-    <div class="row"><label>Abzeichen</label><div class="bgrid" id="albumGrid"></div></div>
+    <div class="row"><label>Abzeichen</label><div class="whotabs" id="albumWho"></div><div class="bgrid" id="albumGrid"></div></div>
     <button class="go" id="albumClose" type="button">Zurück</button>
   </div>
 </div>
@@ -1757,10 +1764,31 @@ function renderAlbum(){
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
       return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?(isWorn(r.id)?'✓ ':''):'🔒 '}${esc(r.n)}${ok?'':` · ab ${r.at} ⭐`}</button>`; }).join('')+`</div>`+
     `<div class="note">Jeder sammelt seine eigenen Abzeichen. Tragt eure Namen bei ⚙️ Spiel einstellen ein, dann zählt es für die richtige Person.</div><div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
-  document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=> al[id]
-    ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small>${whoHtml(al[id])}</div>`
-    : `<div class="bcell miss"><i>${i}</i><b>???</b><small>${esc(how)}</small></div>`).join('');
+  // Version 1.5.4: Namens-Knöpfe, damit jeder nur seine eigenen Abzeichen sehen kann
+  const names=[...new Set(Object.values(al).flatMap(e=>Object.keys(e.by||{})))];
+  const colorOf=w=>{ for(let p=0;p<6;p++) if(albumName(p)===w) return PCOL[p]; return 'var(--gold)'; };
+  names.sort((a,b)=>{ const ia=[0,1,2,3,4,5].findIndex(p=>albumName(p)===a), ib=[0,1,2,3,4,5].findIndex(p=>albumName(p)===b); return (ia<0?9:ia)-(ib<0?9:ib)||a.localeCompare(b); });
+  let sel=ls.get('duetto_album_who','');
+  if(sel && !names.includes(sel)) sel='';
+  const countOf=w=>BADGES.filter(b=>al[b[0]]&&al[b[0]].by&&al[b[0]].by[w]).length;
+  document.getElementById('albumWho').innerHTML = !names.length ? '' :
+    `<button type="button" data-who="" class="${sel?'':'on'}">Alle</button>`+
+    names.map(w=>`<button type="button" data-who="${esc(w)}" class="${sel===w?'on':''}" style="--wc:${colorOf(w)}"><b>${esc(w)}</b> · ${countOf(w)} von ${BADGES.length}</button>`).join('');
+  document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=>{
+    const e=al[id];
+    if(!sel) return e
+      ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small>${whoHtml(e)}</div>`
+      : `<div class="bcell miss"><i>${i}</i><b>???</b><small>${esc(how)}</small></div>`;
+    const c=e&&e.by&&e.by[sel];
+    return c
+      ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small><span class="cnt">${c}× verdient</span></div>`
+      : `<div class="bcell miss"><i>${i}</i><b>${e?esc(n):'???'}</b><small>${esc(how)}</small></div>`;
+  }).join('');
 }
+document.getElementById('albumWho').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-who]'); if(!b) return;
+  ls.set('duetto_album_who',b.dataset.who); renderAlbum();
+});
 document.getElementById('albumInfo').addEventListener('click',e=>{
   const b=e.target.closest('button[data-w]'); if(!b||b.disabled) return;
   const id=b.dataset.w, r=TUNE.rewards.find(x=>x.id===id);
