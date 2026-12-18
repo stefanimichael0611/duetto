@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Lauscher">
-<title>Lauscher – Hören. Merken. Finden.</title>
-<meta name="claude:search" content="Lauscher ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
+<meta name="apple-mobile-web-app-title" content="TammTamm">
+<title>TammTamm – Spitz die Ohren!</title>
+<meta name="claude:search" content="TammTamm ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
 
 <style>
   :root{
@@ -491,11 +491,17 @@
   .endcard .go{font-size:clamp(19px,2vw,26px);padding:12px;margin-top:8px}
   .endcard .endrow{margin-top:8px;gap:8px}
   .endcard .endrow button{font-size:clamp(15px,1.6vw,21px);padding:10px 8px}
+  /* Version 1.4.4: jeder Spieler im Ergebnis als eigener Block mit farbigem Balken */
+  .endcard .rank li{background:var(--soft);border:0;border-left:7px solid var(--pc,var(--gold));border-radius:12px;padding:8px 12px;margin-bottom:8px}
+  .endcard .rank li:last-child{margin-bottom:0}
+  /* Version 1.5: neuer Name TammTamm, zwei Hälften in den Farben von Spieler 1 und 2 */
+  .t1,.t2{font-weight:inherit;letter-spacing:-.01em} .t1{color:var(--p0)} .t2{color:var(--p1)}
+  .card.big>p.homesub{color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
 <header>
-  <h1><em style="font-style:normal;white-space:nowrap"><b class="c1">L</b>au<b class="c2">s</b>che<b class="c3">r</b></em> <span><b class="c1">Hören.</b> <b class="c2">Merken.</b> <b class="c3">Finden.</b></span></h1>
+  <h1><em style="font-style:normal;white-space:nowrap"><b class="t1">Tamm</b><b class="t2">Tamm</b></em></h1>
   <div class="players" id="players"></div>
 </header>
 <button id="appShare" type="button" aria-label="App teilen"><span aria-hidden="true">📤</span> App teilen</button>
@@ -545,8 +551,8 @@
 <div class="overlay" id="home">
   <div class="card big home">
     <div class="lauwear" id="homeLau" aria-hidden="true"></div>
-    <h2 class="hometitle"><b class="c1">L</b>au<b class="c2">s</b>che<b class="c3">r</b></h2>
-    <p class="homesub">Hören. Merken. Finden.</p>
+    <h2 class="hometitle"><b class="t1">Tamm</b><b class="t2">Tamm</b></h2>
+    <p class="homesub">Spitz die Ohren!</p>
     <p class="daynote" id="dayNote"></p>
     <button type="button" class="play" id="qsBtn"><span>▶ Spielen</span><small id="qsSub"></small></button>
     <div class="modes">
@@ -993,9 +999,20 @@ function lookAt(el){
   lau.querySelector('.pup').style.transform=`translate(${(dx/d*3.2).toFixed(1)}px,${(dy/d*3.2).toFixed(1)}px)`;
 }
 setInterval(()=>{ if(cfg.mascot!=='on'||lau.classList.contains('sad')) return; lau.classList.add('blink'); setTimeout(()=>lau.classList.remove('blink'),160); },4200);
-const L_HIT=['Super!','Klasse gehört!','Treffer!','Toll gemacht!','Prima Ohren!','Genau so!'];
-const L_MISS=['Fast! Merk dir die Stellen.','Nicht schlimm, gleich klappt’s!','Hmm, das klang anders.','Gut zuhören, du schaffst das!','Jetzt weißt du schon mehr!'];
-const L_HELLO=['Los geht’s! Spitz die Ohren!','Hallo, ich bin Lauschi. Hör gut hin!','Auf die Ohren, fertig, los!'];
+// Lauschis Sprüche passen zur Spielart: nur Bilder (see), nur Klänge (hear) oder gemischt (mix)
+const SEE_POOLS=['animal','vehicle','math'];
+function sense(){ const pic=cfg.pools.filter(x=>SEE_POOLS.includes(x)).length; return pic===cfg.pools.length?'see':pic===0?'hear':'mix'; }
+const LINES={
+  hit:{hear:['Super!','Klasse gehört!','Treffer!','Toll gemacht!','Prima Ohren!','Genau so!'],
+       see:['Super!','Gut geschaut!','Treffer!','Toll gemacht!','Adleraugen!','Genau so!'],
+       mix:['Super!','Gut gemerkt!','Treffer!','Toll gemacht!','Klasse!','Genau so!']},
+  miss:{hear:['Fast! Merk dir die Stellen.','Nicht schlimm, gleich klappt’s!','Hmm, das klang anders.','Gut zuhören, du schaffst das!','Jetzt weißt du schon mehr!'],
+        see:['Fast! Merk dir die Stellen.','Nicht schlimm, gleich klappt’s!','Hmm, das sah anders aus.','Gut hinschauen, du schaffst das!','Jetzt weißt du schon mehr!'],
+        mix:['Fast! Merk dir die Stellen.','Nicht schlimm, gleich klappt’s!','Hmm, das war was anderes.','Gut merken, du schaffst das!','Jetzt weißt du schon mehr!']},
+  hello:{hear:['Los geht’s! Spitz die Ohren!','Hallo, ich bin Lauschi. Hör gut hin!','Auf die Ohren, fertig, los!'],
+         see:['Los geht’s! Augen auf!','Hallo, ich bin Lauschi. Schau gut hin!','Auf die Plätze, fertig, los!'],
+         mix:['Los geht’s! Augen und Ohren auf!','Hallo, ich bin Lauschi. Pass gut auf!','Auf die Plätze, fertig, los!']}};
+const line=k=>pick(LINES[k][sense()]);
 // Treffer feiern: Knöpfe springen, Lichtband dazwischen, Ringe, Funken, großes Wort, Spieleranzeige pulsiert
 function celebrate(elA,elB,col,n){
   const ctr=el=>{ const r=el.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2, r.width]; };
@@ -1102,10 +1119,10 @@ async function start(keep){
 function helloText(rec,days){
   if(ctxMode.type==='tutorial') return 'Hallo, ich bin Lauschi! Tipp auf einen Knopf und hör genau hin.';
   if(ctxMode.type==='daily') return `Tages-Rätsel Nr. ${dailyInfo().no}! Heute für alle gleich.`;
-  if(ctxMode.type==='journey'){ const S=STATIONS[ctxMode.idx]; return `${S.w.name}, Station ${ctxMode.idx+1}. ${S.s.hint||pick(L_HELLO)}`; }
+  if(ctxMode.type==='journey'){ const S=STATIONS[ctxMode.idx]; return `${S.w.name}, Station ${ctxMode.idx+1}. ${S.s.hint||line('hello')}`; }
   if(run.mode==='time') return 'Zeitjagd! Jedes Paar bringt Extra-Sekunden.';
   if(run.mode==='hearts') return `Du hast ${TUNE.hearts} Herzen. Sind sie weg, helfe ich dir!`;
-  return rec ? `Rekord hier: ${rec.pts} Punkte. Knackt ihr ihn?` : days>1 ? `Schon ${days} Tage in Folge! ${pick(L_HELLO)}` : pick(L_HELLO);
+  return rec ? `Rekord hier: ${rec.pts} Punkte. Knackt ihr ihn?` : days>1 ? `Schon ${days} Tage in Folge! ${line('hello')}` : line('hello');
 }
 function turnText(){ return cfg.players>1 ? `${pname(cur)} ist dran.` : 'Finde alle Paare mit möglichst wenigen Versuchen.'; }
 function say_msg(t){ msg.textContent=t; }
@@ -1317,13 +1334,13 @@ async function press(i){
     else if(streak>=2){ say_msg(`🔥 ${streak}er-Serie! +${gain} Punkte.`+again);
       lauschi(streak>=3?'party':'happy', streak>=3?`Wahnsinn, ${streak} in Folge!`:'Zwei in Folge! Weiter so!'); }
     else { say_msg(`Paar gefunden! +${gain} Punkte.`+again);
-      lauschi('happy', left===1?'Nur noch ein Paar!':left===2?'Nur noch zwei Paare!':pick(L_HIT)); }
+      lauschi('happy', left===1?'Nur noch ein Paar!':left===2?'Nur noch zwei Paare!':line('hit')); }
   } else {
     chime(false); setState(a,'bad'); setState(i,'bad');
     const lost=streak; streak=0; st[cur].misses++; st[cur].missRun++; run.log.push(0);
     if(run.mode==='hearts'){ run.hearts--; renderHud(); }
     if(tut) lauschi('sad','Das klang anders. Merk dir, wo welcher Klang war, und probier weiter!',7000); else
-    lauschi('sad', lost>=3?`Schade, die ${lost}er-Serie ist vorbei. Toll war sie trotzdem!`:pick(L_MISS));
+    lauschi('sad', lost>=3?`Schade, die ${lost}er-Serie ist vorbei. Toll war sie trotzdem!`:line('miss'));
     await sleep(800);
     setState(a,''); setState(i,'');
     if(cfg.players>1) cur=(cur+1)%cfg.players;
@@ -1350,7 +1367,7 @@ function badgesFor(p){
   if(S.lucky>=1) add('lucky','auf Anhieb erwischt');
   if(firstPairBy===p) add('first','erstes Paar im Spiel');
   if(cfg.players>1 && S.explored.size>=4 && S.explored.size===maxExp) add('explorer','die meisten Knöpfe');
-  if(!b.length){ if(moves[p]>0) add('listen','fleißig gelauscht'); else b.push({id:null,i:'⭐',n:'Dabei gewesen',d:''}); }
+  if(!b.length){ if(moves[p]>0) add('listen',sense()==='see'?'fleißig mitgespielt':'fleißig gelauscht'); else b.push({id:null,i:'⭐',n:'Dabei gewesen',d:''}); }
   return b;
 }
 function badgeHtml(list,col,delay0){
@@ -1364,7 +1381,7 @@ function finish(early,reason){
     lau.classList.add('front');
     if(!early){ confetti(90); lauschi('party','Du kannst es! Jetzt geht’s richtig los.',5000); }
     document.getElementById('endTitle').textContent = early ? 'Übungsrunde beendet' : 'Super, du kannst es!';
-    document.getElementById('endSub').textContent='So geht Lauscher: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
+    document.getElementById('endSub').textContent='So geht TammTamm: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
     document.getElementById('endStars').innerHTML = early ? '' : starsHtml(3);
     document.getElementById('endReward').innerHTML=''; const r=document.getElementById('endRec'); r.textContent=''; r.style.display='none';
     ['nextBtn','mapBtn','shareResBtn','setupBtn'].forEach(id=>document.getElementById(id).hidden=true);
@@ -1400,7 +1417,7 @@ function finish(early,reason){
     sub.textContent=`${points[0]} Punkte · ${moves[0]} Versuche für ${total} Paare · beste Serie ${bestStreak[0]}.`+(bestTry?` Wenigste Versuche bisher: ${bestTry}.`:'')
       +(run.mode==='hearts'?(run.refills?` Lauschi hat ${run.refills}× geholfen.`:' Ohne Lauschis Hilfe!'):'');
   }
-  if(cfg.players===1){ const li=document.createElement('li');
+  if(cfg.players===1){ const li=document.createElement('li'); li.style.setProperty('--pc',PCOL[0]);
     li.innerHTML=`<span style="color:${PCOL[0]}">Deine Abzeichen</span>`+badgeHtml(badgesFor(0).slice(0,4),PCOL[0],.4); rank.appendChild(li); }
   else {
     const order=[...scores.keys()].sort((x,y)=>points[y]-points[x]||scores[y]-scores[x]);
@@ -1410,7 +1427,7 @@ function finish(early,reason){
       : (winners.length>1?'Unentschieden!':`${pname(winners[0])} gewinnt!`);
     sub.textContent= early ? `Zwischenstand nach ${found} von ${total} Paaren:`
       : run.mode==='time' ? `Runde ${run.round} erreicht · ${allPairs} Paare · ${allMoves} Versuche. Endstand:` : 'Endstand:';
-    order.forEach(p=>{ const li=document.createElement('li');
+    order.forEach(p=>{ const li=document.createElement('li'); li.style.setProperty('--pc',PCOL[p]);
       li.innerHTML=`<span style="color:${PCOL[p]}">${esc(pname(p))}</span><span><b>${points[p]} Punkte</b> <small>· ${scores[p]} ${scores[p]===1?'Paar':'Paare'} · beste Serie ${bestStreak[p]}</small></span>`+badgeHtml(badgesFor(p).slice(0,4),PCOL[p],.4+rank.children.length*.35); rank.appendChild(li); });
   }
   // Sterne, Belohnungen, Album, Tages-Rätsel und Hörreise
@@ -1556,7 +1573,7 @@ function renderHud(){
 function toggleJoker(){
   if(lock||!cards.length||(jokers[cur]||0)<1) return;
   peek=!peek; renderHud();
-  if(peek){ say_msg('👂 Lauschi-Ohr: Tippe auf einen Knopf, um ihn anzuhören. Das zählt nicht als Versuch.'); lauschi('happy','Psst! Ich leih dir meine Ohren.'); }
+  if(peek){ say_msg(`👂 Lauschi-Ohr: Tippe auf einen Knopf, um ihn ${sense()==='see'?'anzuschauen':'anzuhören'}. Das zählt nicht als Versuch.`); lauschi('happy',sense()==='see'?'Psst! Ich zeig dir einen.':'Psst! Ich leih dir meine Ohren.'); }
   else say_msg(turnText());
 }
 async function usePeek(i){
@@ -1613,7 +1630,7 @@ const getDaily=()=>ls.get('duetto_daily',null);
 async function shareDaily(){
   const sv=getDaily(); if(!sv) return;
   const rows=[]; for(let k=0;k<sv.grid.length;k+=8) rows.push(sv.grid.slice(k,k+8).map(x=>x?'🟩':'⬜').join(''));
-  const txt=`Lauscher Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
+  const txt=`TammTamm Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
   const b=document.getElementById('shareResBtn');
   if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
@@ -1854,12 +1871,12 @@ document.getElementById('startBtn').onclick=startFree;
 /* Spiel teilen */
 (function(){
   const URL_=APP_URL;
-  const TXT='Probier mal Lauscher – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist Lauscher wie eine App immer griffbereit. ';
+  const TXT='Probier mal TammTamm – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist TammTamm wie eine App immer griffbereit. ';
   const ov=document.getElementById('share'), cp=document.getElementById('shCopy'), inp=document.getElementById('shUrl'), more=document.getElementById('shMore');
   document.getElementById('shWa').href='https://wa.me/?text='+encodeURIComponent(TXT+URL_);
-  document.getElementById('shMail').href='mailto:?subject='+encodeURIComponent('Lauscher – Hören. Merken. Finden.')+'&body='+encodeURIComponent(TXT+URL_);
+  document.getElementById('shMail').href='mailto:?subject='+encodeURIComponent('TammTamm – Spitz die Ohren!')+'&body='+encodeURIComponent(TXT+URL_);
   inp.value=URL_; inp.onclick=()=>inp.select();
-  if(navigator.share){ more.hidden=false; more.onclick=()=>{ navigator.share({title:'Lauscher',text:TXT,url:URL_}).catch(()=>{}); }; }
+  if(navigator.share){ more.hidden=false; more.onclick=()=>{ navigator.share({title:'TammTamm',text:TXT,url:URL_}).catch(()=>{}); }; }
   cp.onclick=async()=>{
     let ok=false;
     try{ await navigator.clipboard.writeText(URL_); ok=true; }catch(e){ try{ inp.focus(); inp.select(); ok=document.execCommand('copy'); }catch(e2){} }
@@ -1869,7 +1886,7 @@ document.getElementById('startBtn').onclick=startFree;
   document.querySelectorAll('.shareOpen').forEach(b=>b.onclick=()=>ov.classList.remove('hidden'));
   // App teilen oben rechts: auf dem Handy direkt das Teilen-Menü, sonst das Teilen-Fenster
   document.getElementById('appShare').onclick=()=>{
-    if(navigator.share) navigator.share({title:'Lauscher – Hören. Merken. Finden.',text:TXT,url:URL_}).catch(e=>{ if(e&&e.name!=='AbortError') ov.classList.remove('hidden'); });
+    if(navigator.share) navigator.share({title:'TammTamm – Spitz die Ohren!',text:TXT,url:URL_}).catch(e=>{ if(e&&e.name!=='AbortError') ov.classList.remove('hidden'); });
     else ov.classList.remove('hidden');
   };
   document.getElementById('shClose').onclick=()=>ov.classList.add('hidden');
