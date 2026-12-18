@@ -1,5 +1,5 @@
-// Lauschi Service Worker: holt immer die neueste Version, ohne Internet die gespeicherte.
-const CACHE = 'lauschi-v1-4-0';
+// Lauscher Service Worker: holt immer die neueste Version, ohne Internet die gespeicherte.
+const CACHE = 'lauscher-v1-4-1';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
@@ -25,7 +25,7 @@ self.addEventListener('fetch', event => {
     } catch (e) {
       const cached = await caches.match(req) || await caches.match('./index.html');
       if (cached) return cached;
-      return new Response('Lauschi ist gerade offline. Bitte Internetverbindung prüfen.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
+      return new Response('Lauscher ist gerade offline. Bitte Internetverbindung prüfen.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
     }
   })());
 });

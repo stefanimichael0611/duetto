@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Lauschi">
-<title>Lauschi – Hören. Merken. Paare finden.</title>
-<meta name="claude:search" content="Lauschi ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
+<meta name="apple-mobile-web-app-title" content="Lauscher">
+<title>Lauscher – Hören. Merken. Paare finden.</title>
+<meta name="claude:search" content="Lauscher ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
 
 <style>
   :root{
@@ -481,7 +481,7 @@
 </head>
 <body>
 <header>
-  <h1><em style="font-style:normal;white-space:nowrap"><b class="c1">L</b>au<b class="c2">s</b>ch<b class="c3">i</b></em> <span><b class="c1">Hören.</b> <b class="c2">Merken.</b> <b class="c3">Paare finden.</b></span></h1>
+  <h1><em style="font-style:normal;white-space:nowrap"><b class="c1">L</b>au<b class="c2">s</b>che<b class="c3">r</b></em> <span><b class="c1">Hören.</b> <b class="c2">Merken.</b> <b class="c3">Paare finden.</b></span></h1>
   <div class="players" id="players"></div>
 </header>
 <button id="appShare" type="button" aria-label="App teilen"><span aria-hidden="true">📤</span> App teilen</button>
@@ -531,7 +531,7 @@
 <div class="overlay" id="home">
   <div class="card big home">
     <div class="lauwear" id="homeLau" aria-hidden="true"></div>
-    <h2 class="hometitle"><b class="c1">L</b>au<b class="c2">s</b>ch<b class="c3">i</b></h2>
+    <h2 class="hometitle"><b class="c1">L</b>au<b class="c2">s</b>che<b class="c3">r</b></h2>
     <p class="homesub">Hören. Merken. Paare finden.</p>
     <p class="daynote" id="dayNote"></p>
     <button type="button" class="play" id="qsBtn"><span>▶ Spielen</span><small id="qsSub"></small></button>
@@ -1350,7 +1350,7 @@ function finish(early,reason){
     lau.classList.add('front');
     if(!early){ confetti(90); lauschi('party','Du kannst es! Jetzt geht’s richtig los.',5000); }
     document.getElementById('endTitle').textContent = early ? 'Übungsrunde beendet' : 'Super, du kannst es!';
-    document.getElementById('endSub').textContent='So geht Lauschi: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
+    document.getElementById('endSub').textContent='So geht Lauscher: Knopf antippen, hinhören, den gleichen Klang finden. Bei einem Treffer bist du nochmal dran.';
     document.getElementById('endStars').innerHTML = early ? '' : starsHtml(3);
     document.getElementById('endReward').innerHTML=''; const r=document.getElementById('endRec'); r.textContent=''; r.style.display='none';
     ['nextBtn','mapBtn','shareResBtn','setupBtn'].forEach(id=>document.getElementById(id).hidden=true);
@@ -1599,7 +1599,7 @@ const getDaily=()=>ls.get('duetto_daily',null);
 async function shareDaily(){
   const sv=getDaily(); if(!sv) return;
   const rows=[]; for(let k=0;k<sv.grid.length;k+=8) rows.push(sv.grid.slice(k,k+8).map(x=>x?'🟩':'⬜').join(''));
-  const txt=`Lauschi Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
+  const txt=`Lauscher Tages-Rätsel Nr. ${sv.no} ${'⭐'.repeat(sv.stars)}${'☆'.repeat(3-sv.stars)}\n${rows.join('\n')}\n${sv.moves} Versuche für ${sv.pairs} Paare. Schaffst du es besser?\n${APP_URL}`;
   const b=document.getElementById('shareResBtn');
   if(navigator.share){ try{ await navigator.share({text:txt}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
@@ -1840,12 +1840,12 @@ document.getElementById('startBtn').onclick=startFree;
 /* Spiel teilen */
 (function(){
   const URL_=APP_URL;
-  const TXT='Probier mal Lauschi – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist Lauschi wie eine App immer griffbereit. ';
+  const TXT='Probier mal Lauscher – das Paare-Spiel zum Hören und Sehen für die ganze Familie. Tipp: Link im Browser öffnen → Teilen → „Zum Home-Bildschirm“, dann ist Lauscher wie eine App immer griffbereit. ';
   const ov=document.getElementById('share'), cp=document.getElementById('shCopy'), inp=document.getElementById('shUrl'), more=document.getElementById('shMore');
   document.getElementById('shWa').href='https://wa.me/?text='+encodeURIComponent(TXT+URL_);
-  document.getElementById('shMail').href='mailto:?subject='+encodeURIComponent('Lauschi – Hören. Merken. Paare finden.')+'&body='+encodeURIComponent(TXT+URL_);
+  document.getElementById('shMail').href='mailto:?subject='+encodeURIComponent('Lauscher – Hören. Merken. Paare finden.')+'&body='+encodeURIComponent(TXT+URL_);
   inp.value=URL_; inp.onclick=()=>inp.select();
-  if(navigator.share){ more.hidden=false; more.onclick=()=>{ navigator.share({title:'Lauschi',text:TXT,url:URL_}).catch(()=>{}); }; }
+  if(navigator.share){ more.hidden=false; more.onclick=()=>{ navigator.share({title:'Lauscher',text:TXT,url:URL_}).catch(()=>{}); }; }
   cp.onclick=async()=>{
     let ok=false;
     try{ await navigator.clipboard.writeText(URL_); ok=true; }catch(e){ try{ inp.focus(); inp.select(); ok=document.execCommand('copy'); }catch(e2){} }
@@ -1855,7 +1855,7 @@ document.getElementById('startBtn').onclick=startFree;
   document.querySelectorAll('.shareOpen').forEach(b=>b.onclick=()=>ov.classList.remove('hidden'));
   // App teilen oben rechts: auf dem Handy direkt das Teilen-Menü, sonst das Teilen-Fenster
   document.getElementById('appShare').onclick=()=>{
-    if(navigator.share) navigator.share({title:'Lauschi – Hören. Merken. Paare finden.',text:TXT,url:URL_}).catch(e=>{ if(e&&e.name!=='AbortError') ov.classList.remove('hidden'); });
+    if(navigator.share) navigator.share({title:'Lauscher – Hören. Merken. Paare finden.',text:TXT,url:URL_}).catch(e=>{ if(e&&e.name!=='AbortError') ov.classList.remove('hidden'); });
     else ov.classList.remove('hidden');
   };
   document.getElementById('shClose').onclick=()=>ov.classList.add('hidden');
