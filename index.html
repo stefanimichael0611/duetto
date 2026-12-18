@@ -521,6 +521,15 @@
   .ax .dice circle{fill:var(--text);stroke:none}
   .co .dice{width:1.25em;height:1.25em;vertical-align:-.25em;fill:var(--soft);stroke:var(--muted);stroke-width:1.5}
   .co .dice circle{fill:var(--text);stroke:none}
+  /* Version 1.6.2: Rangliste zurücksetzen */
+  .resetbox{margin-top:14px}
+  .resetbtn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+  #resetOpen{color:var(--muted);font-weight:600;text-align:center}
+  .resetbtn small{display:block;font-weight:400;color:var(--muted);font-size:.85em;margin-top:2px}
+  .resetbtn[data-reset="all"]{border-color:#D9534F}
+  .resetbtn[data-reset="no"]{text-align:center}
+  #resetPick p{margin:4px 0;font-weight:700}
+  #resetOpen.hidden,#resetPick.hidden{display:none}
 </style>
 </head>
 <body>
@@ -680,6 +689,11 @@
     <h2>🏆 Rangliste</h2>
     <div class="albumtop"><div class="lauwear" id="albumLau"></div><div class="info" id="albumInfo"></div></div>
     <div class="row"><label>Abzeichen</label><div class="atwrap" id="albumGrid"></div></div>
+    <div class="row resetbox"><button type="button" id="resetOpen" class="resetbtn">🗑️ Rangliste zurücksetzen</button>
+      <div id="resetPick" class="hidden"><p>Was soll gelöscht werden?</p>
+        <button type="button" class="resetbtn" data-reset="old">Nur „früher“ löschen<small>Alte Sterne und Abzeichen ohne Namen. Jeder Spieler behält seine.</small></button>
+        <button type="button" class="resetbtn" data-reset="all">Alles auf null<small>Alle Sterne und Abzeichen, auch Lauschis Kleidung. Namen und Einstellungen bleiben.</small></button>
+        <button type="button" class="resetbtn" data-reset="no">Abbrechen</button></div></div>
     <button class="go" id="albumClose" type="button">Zurück</button>
   </div>
 </div>
@@ -1797,6 +1811,28 @@ function renderAlbum(){
     missB.map(([id,i,n,how])=>`<tr class="miss"><td><div class="ab"><span class="bi">${i}</span><div><b>???</b><small>${esc(how)}</small></div></div></td>`+'<td class="n">–</td>'.repeat(cols)+`</tr>`).join('')+
     `</tbody>`+(names.length?`<tfoot><tr><td>Gesammelt</td>`+names.map(w=>`<td style="color:${colorOf(w)}">${BADGES.filter(b=>al[b[0]]&&(al[b[0]].by||{})[w]).length}/${BADGES.length}</td>`).join('')+(hasOld?'<td></td>':'')+`</tr><tr class="st"><td>⭐ Sterne</td>`+names.map(w=>`<td style="color:${colorOf(w)}">${(meta.by||{})[w]||0}</td>`).join('')+(hasOld?`<td class="n">${meta.old||'–'}</td>`:'')+`</tr></tfoot>`:'')+`</table>`;
 }
+// Version 1.6.2: Rangliste zurücksetzen (mit Sicherheitsfrage)
+function resetRangliste(kind){
+  if(kind==='old'){
+    if(!meta.old && !Object.values(ls.get('duetto_album',{})).some(e=>e.c>Object.values(e.by||{}).reduce((a,x)=>a+x,0))){ alert('Es gibt nichts von „früher“ zu löschen.'); return false; }
+    if(!confirm('Wirklich die alten Sterne und Abzeichen von „früher“ löschen? Das lässt sich nicht rückgängig machen.')) return false;
+    meta.stars=Math.max(0,meta.stars-(meta.old||0)); meta.old=0;
+    const al=ls.get('duetto_album',{});
+    Object.keys(al).forEach(id=>{ const e=al[id], n=Object.values(e.by||{}).reduce((a,x)=>a+x,0); if(n>0) e.c=n; else delete al[id]; });
+    ls.set('duetto_album',al);
+  } else if(kind==='all'){
+    if(!confirm('Wirklich ALLE Sterne und Abzeichen löschen? Lauschi zieht dann auch seine Kleidung aus. Das lässt sich nicht rückgängig machen.')) return false;
+    meta={stars:0,wear:{},by:{},old:0}; ls.set('duetto_album',{});
+  } else return false;
+  ls.set('duetto_meta',meta); applyWear(); syncSetupUI(); refreshTiles(); return true;
+}
+document.getElementById('resetOpen').onclick=()=>{ document.getElementById('resetPick').classList.remove('hidden'); document.getElementById('resetOpen').classList.add('hidden'); };
+document.getElementById('resetPick').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-reset]'); if(!b) return;
+  const done=resetRangliste(b.dataset.reset);
+  document.getElementById('resetPick').classList.add('hidden'); document.getElementById('resetOpen').classList.remove('hidden');
+  if(done){ renderAlbum(); document.getElementById('album').querySelector('.card').scrollTop=0; }
+});
 document.getElementById('albumInfo').addEventListener('click',e=>{
   const b=e.target.closest('button[data-w]'); if(!b||b.disabled) return;
   const id=b.dataset.w, r=TUNE.rewards.find(x=>x.id===id);
