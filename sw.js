@@ -1,5 +1,5 @@
 // TammTamm Service Worker: holt immer die neueste Version, ohne Internet die gespeicherte.
-const CACHE = 'tammtamm-v1-5-4';
+const CACHE = 'tammtamm-v1-5-5';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

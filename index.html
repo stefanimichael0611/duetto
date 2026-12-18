@@ -501,18 +501,20 @@
   .wtitle{margin-top:6px;line-height:1.35} .wtitle b{font-size:1.1em;color:var(--text)}
   #albumLau.hop{animation:lauhop .5s ease-out}
   @keyframes lauhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
-  /* Version 1.5.2: im Album steht bei jedem Abzeichen, wer es wie oft hat */
-  .bcell .whos{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 5px;margin-top:5px}
-  .bcell .who{font-size:12px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text);white-space:nowrap}
-  .bcell .who b{display:inline;font-size:12px;margin:0;color:var(--gold)}
-  .bcell .who.old{background:transparent;color:var(--muted)}
-  /* Version 1.5.4: Namens-Knöpfe im Album */
-  .whotabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
-  .whotabs button{font:inherit;font-size:clamp(14px,1.5vw,18px);padding:7px 14px;border-radius:999px;border:2px solid var(--wc,var(--line));background:transparent;color:var(--text);cursor:pointer}
-  .whotabs button b{color:var(--wc,var(--text))}
-  .whotabs button.on{background:var(--wc,var(--gold));color:#fff}
-  .whotabs button.on b{color:#fff}
-  .whotabs button[data-who=""].on{background:var(--soft);color:var(--text);border-color:var(--gold)}
+  /* Version 1.5.5: Abzeichen-Tabelle im Album */
+  .atwrap{overflow-x:auto;margin-top:6px;border-radius:12px;border:1px solid var(--line)}
+  .atab{width:100%;border-collapse:collapse;font-size:clamp(14px,1.4vw,17px);color:var(--text)}
+  .atab th,.atab td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  .atab th:first-child,.atab td:first-child{text-align:left;white-space:normal;min-width:150px}
+  .atab thead th{background:var(--soft);font-weight:800;position:sticky;top:0}
+  .atab thead th.old{color:var(--muted);font-weight:600}
+  .atab .ab{display:flex;gap:8px;align-items:flex-start} .atab .bi{font-size:1.4em;line-height:1.1}
+  @media (max-width:520px){ .atab th,.atab td{padding:6px 5px} .atab th:first-child,.atab td:first-child{min-width:0;padding-left:8px} .atab{font-size:14px} }
+  .atab td b{display:block;line-height:1.2} .atab td small{display:block;color:var(--muted);font-size:.78em;line-height:1.25}
+  .atab td.y{color:var(--gold);font-weight:800}
+  .atab td.n{color:var(--muted)}
+  .atab tr.miss td{opacity:.55}
+  .atab tfoot td{background:var(--soft);font-weight:800;white-space:normal;line-height:1.2}
 </style>
 </head>
 <body>
@@ -671,7 +673,7 @@
   <div class="card big">
     <h2>📒 Album</h2>
     <div class="albumtop"><div class="lauwear" id="albumLau"></div><div class="info" id="albumInfo"></div></div>
-    <div class="row"><label>Abzeichen</label><div class="whotabs" id="albumWho"></div><div class="bgrid" id="albumGrid"></div></div>
+    <div class="row"><label>Abzeichen</label><div class="atwrap" id="albumGrid"></div></div>
     <button class="go" id="albumClose" type="button">Zurück</button>
   </div>
 </div>
@@ -1746,12 +1748,6 @@ function albumAdd(entries){
     e.by[who]=(e.by[who]||0)+1; e.c++; });
   ls.set('duetto_album',al); return fresh;
 }
-function whoHtml(e){
-  const by=Object.entries(e.by||{}).sort((a,b)=>b[1]-a[1]), named=by.reduce((a,x)=>a+x[1],0), old=e.c-named;
-  const rows=by.map(([w,c])=>`<span class="who"><b>${esc(w)}</b> ${c}×</span>`);
-  if(old>0) rows.push(`<span class="who old">früher ${old}×</span>`);
-  return `<div class="whos">${rows.join('')}</div>`;
-}
 function renderAlbum(){
   const al=ls.get('duetto_album',{}), got=BADGES.filter(b=>al[b[0]]).length;
   document.getElementById('albumLau').innerHTML=lau.querySelector('svg').outerHTML; applyWear();
@@ -1764,31 +1760,23 @@ function renderAlbum(){
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
       return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?(isWorn(r.id)?'✓ ':''):'🔒 '}${esc(r.n)}${ok?'':` · ab ${r.at} ⭐`}</button>`; }).join('')+`</div>`+
     `<div class="note">Jeder sammelt seine eigenen Abzeichen. Tragt eure Namen bei ⚙️ Spiel einstellen ein, dann zählt es für die richtige Person.</div><div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
-  // Version 1.5.4: Namens-Knöpfe, damit jeder nur seine eigenen Abzeichen sehen kann
+  // Version 1.5.5: Abzeichen als Tabelle, Zeilen = Abzeichen, Spalten = Spieler
   const names=[...new Set(Object.values(al).flatMap(e=>Object.keys(e.by||{})))];
-  const colorOf=w=>{ for(let p=0;p<6;p++) if(albumName(p)===w) return PCOL[p]; return 'var(--gold)'; };
-  names.sort((a,b)=>{ const ia=[0,1,2,3,4,5].findIndex(p=>albumName(p)===a), ib=[0,1,2,3,4,5].findIndex(p=>albumName(p)===b); return (ia<0?9:ia)-(ib<0?9:ib)||a.localeCompare(b); });
-  let sel=ls.get('duetto_album_who','');
-  if(sel && !names.includes(sel)) sel='';
-  const countOf=w=>BADGES.filter(b=>al[b[0]]&&al[b[0]].by&&al[b[0]].by[w]).length;
-  document.getElementById('albumWho').innerHTML = !names.length ? '' :
-    `<button type="button" data-who="" class="${sel?'':'on'}">Alle</button>`+
-    names.map(w=>`<button type="button" data-who="${esc(w)}" class="${sel===w?'on':''}" style="--wc:${colorOf(w)}"><b>${esc(w)}</b> · ${countOf(w)} von ${BADGES.length}</button>`).join('');
-  document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=>{
-    const e=al[id];
-    if(!sel) return e
-      ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small>${whoHtml(e)}</div>`
-      : `<div class="bcell miss"><i>${i}</i><b>???</b><small>${esc(how)}</small></div>`;
-    const c=e&&e.by&&e.by[sel];
-    return c
-      ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small><span class="cnt">${c}× verdient</span></div>`
-      : `<div class="bcell miss"><i>${i}</i><b>${e?esc(n):'???'}</b><small>${esc(how)}</small></div>`;
-  }).join('');
+  const idx=w=>{ const i=[0,1,2,3,4,5].findIndex(p=>albumName(p)===w); return i<0?9:i; };
+  names.sort((a,b)=>idx(a)-idx(b)||a.localeCompare(b));
+  const colorOf=w=>idx(w)<9?PCOL[idx(w)]:'var(--gold)';
+  const oldOf=e=>e?e.c-Object.values(e.by||{}).reduce((a,x)=>a+x,0):0;
+  const hasOld=BADGES.some(b=>oldOf(al[b[0]])>0);
+  const cols=names.length+(hasOld?1:0);
+  const cell=n=>n?`<td class="y">${n}×</td>`:`<td class="n">–</td>`;
+  const gotB=BADGES.filter(b=>al[b[0]]), missB=BADGES.filter(b=>!al[b[0]]);
+  document.getElementById('albumGrid').innerHTML = `<table class="atab"><thead><tr><th>Abzeichen</th>`+
+    names.map(w=>`<th style="color:${colorOf(w)}">${esc(w)}</th>`).join('')+(hasOld?`<th class="old">früher</th>`:'')+`</tr></thead><tbody>`+
+    gotB.map(([id,i,n,how])=>{ const e=al[id]; return `<tr><td><div class="ab"><span class="bi">${i}</span><div><b>${esc(n)}</b><small>${esc(how)}</small></div></div></td>`+
+      names.map(w=>cell((e.by||{})[w])).join('')+(hasOld?(oldOf(e)?`<td class="n">${oldOf(e)}×</td>`:`<td class="n">–</td>`):'')+`</tr>`; }).join('')+
+    missB.map(([id,i,n,how])=>`<tr class="miss"><td><div class="ab"><span class="bi">${i}</span><div><b>???</b><small>${esc(how)}</small></div></div></td>`+'<td class="n">–</td>'.repeat(cols)+`</tr>`).join('')+
+    `</tbody>`+(names.length?`<tfoot><tr><td>Gesammelt</td>`+names.map(w=>`<td style="color:${colorOf(w)}">${BADGES.filter(b=>al[b[0]]&&(al[b[0]].by||{})[w]).length}/${BADGES.length}</td>`).join('')+(hasOld?'<td></td>':'')+`</tr></tfoot>`:'')+`</table>`;
 }
-document.getElementById('albumWho').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-who]'); if(!b) return;
-  ls.set('duetto_album_who',b.dataset.who); renderAlbum();
-});
 document.getElementById('albumInfo').addEventListener('click',e=>{
   const b=e.target.closest('button[data-w]'); if(!b||b.disabled) return;
   const id=b.dataset.w, r=TUNE.rewards.find(x=>x.id===id);
