@@ -1920,8 +1920,10 @@ function startSpecial(ctxNew,over){
   lau.classList.remove('front'); lau.style.visibility='';
   start();
 }
-function startJourney(i){ const S=STATIONS[i].s; startSpecial({type:'journey',idx:i},{pairs:S.pairs,pools:S.pools.slice(),layout:S.layout||'chess',mode:S.mode||'classic',sp:S.sp||null}); }
-function startDaily(){ const di=dailyInfo(); startSpecial({type:'daily'},{pairs:di.spec.pairs,pools:di.spec.pools.slice(),layout:'chess',mode:'classic'}); }
+// Version 1.6.3: Stationen ohne eigenes Spielfeld und das Tages-Rätsel nehmen das bei ⚙️ Spiel einstellen gewählte Spielfeld
+const myLayout=()=>(ls.get('duetto_cfg',{})||{}).layout||'chess';
+function startJourney(i){ const S=STATIONS[i].s; startSpecial({type:'journey',idx:i},{pairs:S.pairs,pools:S.pools.slice(),layout:S.layout||myLayout(),mode:S.mode||'classic',sp:S.sp||null}); }
+function startDaily(){ const di=dailyInfo(); startSpecial({type:'daily'},{pairs:di.spec.pairs,pools:di.spec.pools.slice(),layout:myLayout(),mode:'classic'}); }
 function startTutorial(){ ls.set('duetto_tut',1); startSpecial({type:'tutorial'},{players:1,pairs:2,pools:['melody'],layout:'plain',mascot:'on'}); }
 // Startbildschirm: ruhig, ein großer Knopf. „Eigenes Spiel“ ist ein eigener Bildschirm.
 function openHome(){
