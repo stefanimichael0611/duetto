@@ -521,6 +521,10 @@
   .ax .dice circle{fill:var(--text);stroke:none}
   .co .dice{width:1.25em;height:1.25em;vertical-align:-.25em;fill:var(--soft);stroke:var(--muted);stroke-width:1.5}
   .co .dice circle{fill:var(--text);stroke:none}
+  /* Version 1.6.4: Würfel im Wechsel blau und pink wie der Schriftzug TammTamm */
+  .dice.dc1{stroke:var(--p0)} .dice.dc1 circle{fill:var(--p0)}
+  .dice.dc2{stroke:var(--p1)} .dice.dc2 circle{fill:var(--p1)}
+  .ax .dice.dc1,.ax .dice.dc2,.co .dice.dc1,.co .dice.dc2{stroke-width:2.2}
   /* Version 1.6.2: Rangliste zurücksetzen */
   .resetbox{margin-top:14px}
   .resetbtn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
@@ -1192,7 +1196,7 @@ const ROWC=[{n:'Gelb',c:'#ffe680'},{n:'Grün',c:'#8ee59b'},{n:'Rot',c:'#ff8a8a'}
 const SYMS=[['★','Stern'],['♥','Herz'],['☾','Mond'],['☀','Sonne'],['♣','Kleeblatt'],['♦','Raute'],['▲','Dreieck'],['●','Kreis']];
 // Version 1.6: Würfelpunkte für die Spalten bei „Farben & Würfel“ (auch für Kinder, die noch keine Zahlen lesen)
 const DICE={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9]};
-function diceSvg(n){ return `<svg class="dice" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6"/>`+
+function diceSvg(n){ return `<svg class="dice ${n%2?'dc1':'dc2'}" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6"/>`+
   DICE[n].map(k=>`<circle cx="${7+((k-1)%3)*8}" cy="${7+Math.floor((k-1)/3)*8}" r="2.8"/>`).join('')+`</svg>`; }
 function gridCoord(i){
   const col=i%cols, r=Math.floor(i/cols);
