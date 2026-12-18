@@ -569,20 +569,20 @@
       <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Hörreise</b><small id="journeySub"></small></button>
       <button type="button" class="mode" id="albumBtn"><i>📒</i><b>Album</b><small id="albumSub"></small></button>
     </div>
-    <div class="homerow"><button type="button" id="customBtn">⚙️ Eigenes Spiel</button><button type="button" id="helpBtn">❓ So geht's</button><button type="button" class="shareOpen">📤 Teilen</button></div>
+    <div class="homerow"><button type="button" id="customBtn">⚙️ Spiel einstellen</button><button type="button" id="helpBtn">❓ So geht's</button><button type="button" class="shareOpen">📤 Teilen</button></div>
   </div>
 </div>
 
 <div class="overlay hidden" id="setup">
   <div class="card big">
-    <div class="sethead"><button type="button" class="back" id="setupBack">← Zurück</button><h2>⚙️ Eigenes Spiel</h2></div>
+    <div class="sethead"><button type="button" class="back" id="setupBack">← Zurück</button><h2>⚙️ Spiel einstellen</h2></div>
     <div class="steps">
       <section class="step"><h3><span>1</span> Wer spielt?</h3>
         <div class="seg" data-key="players"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div>
         <div id="levels"></div>
         <div class="note">Namen einfach eintippen, sie werden gemerkt.</div>
       </section>
-      <section class="step"><h3><span>2</span> Was wollt ihr hören?</h3>
+      <section class="step"><h3><span>2</span> Was kommt auf die Knöpfe?</h3>
         <div class="seg grid3" data-key="pools"><button data-v="melody" class="on">Melodien</button><button data-v="noise">Geräusche</button><button data-v="math">Rechnen</button><button data-v="vehicle">Verkehrsmittel</button><button data-v="animal">Tiere</button><button data-v="soundpic">Ton ↔ Bild</button><button data-v="instr" id="instrToggle">Instrumente</button><button data-v="own" id="ownToggle" disabled>Eigene (0)</button></div>
         <div id="mathRow" hidden>
           <div class="row"><label>Rechenart</label>
@@ -702,7 +702,7 @@
       <div class="hcard"><h3>👂 Lauschi-Ohr</h3>
         <p>Einmal pro Spiel: Tippe oben auf <b>👂 Lauschi-Ohr</b> und dann auf einen Knopf. Du hörst ihn an, aber es <b>zählt nicht als Versuch</b> und du bleibst dran.</p></div>
       <div class="hcard"><h3>💡 Noch ein paar Tipps</h3><ul>
-        <li><b>▶ Spielen</b> startet mit deinen letzten Einstellungen. Alles selbst einstellen kannst du unter <b>⚙️ Eigenes Spiel</b>.</li>
+        <li><b>▶ Spielen</b> startet mit deinen letzten Einstellungen. Alles selbst einstellen kannst du unter <b>⚙️ Spiel einstellen</b>.</li>
         <li><b>Text-Hilfe</b> im Menü ☰ schreibt die Namen der Klänge auf die Knöpfe.</li>
         <li>Ton am Handy anmachen, sonst hörst du nichts.</li></ul></div>
     </div>
@@ -1756,7 +1756,7 @@ function renderAlbum(){
     `<div class="wtitle"><b>👗 Zieh Lauschi an!</b> Tippe auf ein Teil: anziehen oder wieder ausziehen.</div><div class="wardrobe">`+
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
       return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?(isWorn(r.id)?'✓ ':''):'🔒 '}${esc(r.n)}${ok?'':` · ab ${r.at} ⭐`}</button>`; }).join('')+`</div>`+
-    `<div class="note">Jeder sammelt seine eigenen Abzeichen. Tragt eure Namen bei ⚙️ Eigenes Spiel ein, dann zählt es für die richtige Person.</div><div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
+    `<div class="note">Jeder sammelt seine eigenen Abzeichen. Tragt eure Namen bei ⚙️ Spiel einstellen ein, dann zählt es für die richtige Person.</div><div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
   document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=> al[id]
     ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small>${whoHtml(al[id])}</div>`
     : `<div class="bcell miss"><i>${i}</i><b>???</b><small>${esc(how)}</small></div>`).join('');
