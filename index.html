@@ -576,7 +576,7 @@
     <div class="modes">
       <button type="button" class="mode" id="dailyBtn"><i>📅</i><b>Tages-Rätsel</b><small id="dailySub"></small></button>
       <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Hörreise</b><small id="journeySub"></small></button>
-      <button type="button" class="mode" id="albumBtn"><i>📒</i><b>Album</b><small id="albumSub"></small></button>
+      <button type="button" class="mode" id="albumBtn"><i>🏆</i><b>Rangliste</b><small id="albumSub"></small></button>
     </div>
     <div class="homerow"><button type="button" id="customBtn">⚙️ Spiel einstellen</button><button type="button" id="helpBtn">❓ So geht's</button><button type="button" class="shareOpen">📤 Teilen</button></div>
   </div>
@@ -671,7 +671,7 @@
 
 <div class="overlay hidden" id="album">
   <div class="card big">
-    <h2>📒 Album</h2>
+    <h2>🏆 Rangliste</h2>
     <div class="albumtop"><div class="lauwear" id="albumLau"></div><div class="info" id="albumInfo"></div></div>
     <div class="row"><label>Abzeichen</label><div class="atwrap" id="albumGrid"></div></div>
     <button class="go" id="albumClose" type="button">Zurück</button>
@@ -701,9 +701,9 @@
       <div class="hcard"><h3>🗺️ Lauschis Hörreise</h3>
         <p>Vier Welten mit je vier Stationen: Bauernhof, Stadt, Konzertsaal und Weltall. Jede Station bringt bis zu 3 Sterne.</p>
         <p>Schon <b>1 Stern öffnet die nächste Station</b>. Lauschi verrät zu Beginn, worum es geht.</p></div>
-      <div class="hcard"><h3>📒 Album und Lauschis Kleidung</h3>
-        <p>Deine Abzeichen bleiben im Album. Graue zeigen dir, wie du sie bekommst.</p>
-        <p>Mit Sternen schaltest du frei: <span id="helpRewards"></span>. Im Album bei „Zieh Lauschi an!“ tippst du ein Teil an, dann trägt Lauschi es überall im Spiel.</p></div>
+      <div class="hcard"><h3>🏆 Rangliste und Lauschis Kleidung</h3>
+        <p>Eure Abzeichen stehen in der Rangliste, für jeden Spieler eine Spalte. Graue zeigen dir, wie du sie bekommst.</p>
+        <p>Mit Sternen schaltest du frei: <span id="helpRewards"></span>. In der Rangliste bei „Zieh Lauschi an!“ tippst du ein Teil an, dann trägt Lauschi es überall im Spiel.</p></div>
       <div class="hcard"><h3>⏱️ ❤️ Spielmodi</h3><ul>
         <li><b>Klassisch:</b> ganz in Ruhe.</li>
         <li><b>Zeitjagd:</b> Die Uhr läuft, aber nicht, während ein Klang spielt. Jedes Paar bringt Extra-Sekunden. Ist das Feld leer, kommt ein größeres.</li>
@@ -1482,6 +1482,7 @@ function setEndMain(btn,text){
 
 // Alle Stellschrauben der neuen Spielarten an einer Stelle
 const TUNE={
+  winBonus:1,        // Rangliste: Extra-Sterne für den alleinigen Sieger eines Spiels mit mehreren Spielern
   stars:[1.9,2.8],   // Klassisch: höchstens so viele Versuche pro Paar für 3 bzw. 2 Sterne, sonst 1 Stern
   hearts:3,          // Herzen-Modus: Fehlgriffe, bevor Lauschi hilft
   jokers:1,          // Lauschi-Ohr: pro Spieler und Spiel
@@ -1700,6 +1701,7 @@ document.getElementById('journeyMap').addEventListener('click',e=>{ const b=e.ta
 
 // ---------- Sterne, Belohnungen und Lauschis Schrank ----------
 let meta=ls.get('duetto_meta',{stars:0,wear:{}}); meta.wear=meta.wear||{};
+if(!meta.by){ meta.by={}; meta.old=meta.stars; } // 1.5.6: Sterne von vor der Rangliste bleiben als „früher“
 const hasReward=id=>TUNE.rewards.some(r=>r.id===id && meta.stars>=r.at);
 const rewardAt=id=>(TUNE.rewards.find(r=>r.id===id)||{}).at;
 const isWorn=id=>{ const r=TUNE.rewards.find(x=>x.id===id); return r&&r.slot==='head' ? meta.wear.head===id : !!meta.wear[id]; };
@@ -1754,7 +1756,7 @@ function renderAlbum(){
   const nx=TUNE.rewards.find(r=>r.at>meta.stars), pv=[...TUNE.rewards].reverse().find(r=>r.at<=meta.stars);
   const lo=pv?pv.at:0, pct=nx?Math.round((meta.stars-lo)/(nx.at-lo)*100):100;
   document.getElementById('albumInfo').innerHTML=
-    `<b style="font-size:1.3em">⭐ ${meta.stars} Sterne gesammelt</b><br>`+
+    `<b style="font-size:1.3em">⭐ ${meta.stars} Sterne gesammelt</b> <span style="color:var(--muted)">(alle zusammen, für Lauschis Kleidung)</span><br>`+
     (nx?`Noch ${nx.at-meta.stars} ⭐ bis: <b>${esc(nx.n)}</b>`:'Alles freigeschaltet!')+`<div class="bar"><i style="width:${pct}%"></i></div>`+
     `<div class="wtitle"><b>👗 Zieh Lauschi an!</b> Tippe auf ein Teil: anziehen oder wieder ausziehen.</div><div class="wardrobe">`+
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
@@ -1775,7 +1777,7 @@ function renderAlbum(){
     gotB.map(([id,i,n,how])=>{ const e=al[id]; return `<tr><td><div class="ab"><span class="bi">${i}</span><div><b>${esc(n)}</b><small>${esc(how)}</small></div></div></td>`+
       names.map(w=>cell((e.by||{})[w])).join('')+(hasOld?(oldOf(e)?`<td class="n">${oldOf(e)}×</td>`:`<td class="n">–</td>`):'')+`</tr>`; }).join('')+
     missB.map(([id,i,n,how])=>`<tr class="miss"><td><div class="ab"><span class="bi">${i}</span><div><b>???</b><small>${esc(how)}</small></div></div></td>`+'<td class="n">–</td>'.repeat(cols)+`</tr>`).join('')+
-    `</tbody>`+(names.length?`<tfoot><tr><td>Gesammelt</td>`+names.map(w=>`<td style="color:${colorOf(w)}">${BADGES.filter(b=>al[b[0]]&&(al[b[0]].by||{})[w]).length}/${BADGES.length}</td>`).join('')+(hasOld?'<td></td>':'')+`</tr></tfoot>`:'')+`</table>`;
+    `</tbody>`+(names.length?`<tfoot><tr><td>Gesammelt</td>`+names.map(w=>`<td style="color:${colorOf(w)}">${BADGES.filter(b=>al[b[0]]&&(al[b[0]].by||{})[w]).length}/${BADGES.length}</td>`).join('')+(hasOld?'<td></td>':'')+`</tr><tr class="st"><td>⭐ Sterne</td>`+names.map(w=>`<td style="color:${colorOf(w)}">${(meta.by||{})[w]||0}</td>`).join('')+(hasOld?`<td class="n">${meta.old||'–'}</td>`:'')+`</tr></tfoot>`:'')+`</table>`;
 }
 document.getElementById('albumInfo').addEventListener('click',e=>{
   const b=e.target.closest('button[data-w]'); if(!b||b.disabled) return;
@@ -1810,6 +1812,13 @@ function afterGame(stars){
     const got=addStars(stars);
     got.forEach(r=>lines.unshift(`🎁 Neu freigeschaltet: ${r.n}${r.pool?' (jetzt bei „Inhalt“ wählbar)':' für Lauschi'}!`));
     lines.push(`⭐ +${stars} · insgesamt ${meta.stars} Sterne.`+nextRewardText());
+    // Version 1.5.6: Sterne auch je Spieler (für die Rangliste). Jeder Mitspieler bekommt die Sterne des Spiels,
+    // bei mehreren Spielern bekommt der alleinige Sieger (meiste Punkte, dann Paare) TUNE.winBonus Extra-Sterne.
+    const order=[...scores.keys()].sort((x,y)=>points[y]-points[x]||scores[y]-scores[x]);
+    const solo=cfg.players>1 && order.length>1 && !(points[order[0]]===points[order[1]]&&scores[order[0]]===scores[order[1]]);
+    for(let p=0;p<cfg.players;p++){ const w=albumName(p); meta.by[w]=(meta.by[w]||0)+stars+(solo&&p===order[0]?TUNE.winBonus:0); }
+    ls.set('duetto_meta',meta);
+    if(solo) lines.push(`🏅 Sieger-Bonus: +${TUNE.winBonus} ⭐ für ${albumName(order[0])}.`);
   }
   const entries=[];
   for(let p=0;p<cfg.players;p++){ const who=albumName(p), ids=new Set(team); badgesFor(p).forEach(b=>{ if(b.id) ids.add(b.id); }); ids.forEach(id=>entries.push({id,who})); }
