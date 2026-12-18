@@ -497,6 +497,10 @@
   /* Version 1.5: neuer Name TammTamm, zwei Hälften in den Farben von Spieler 1 und 2 */
   .t1,.t2{font-weight:inherit;letter-spacing:-.01em} .t1{color:var(--p0)} .t2{color:var(--p1)}
   .card.big>p.homesub{color:var(--gold);font-weight:700}
+  /* Version 1.5.1: "Zieh Lauschi an!" verständlicher, Lauschi hüpft beim Anziehen */
+  .wtitle{margin-top:6px;line-height:1.35} .wtitle b{font-size:1.1em;color:var(--text)}
+  #albumLau.hop{animation:lauhop .5s ease-out}
+  @keyframes lauhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
 </style>
 </head>
 <body>
@@ -683,9 +687,9 @@
       <div class="hcard"><h3>🗺️ Lauschis Hörreise</h3>
         <p>Vier Welten mit je vier Stationen: Bauernhof, Stadt, Konzertsaal und Weltall. Jede Station bringt bis zu 3 Sterne.</p>
         <p>Schon <b>1 Stern öffnet die nächste Station</b>. Lauschi verrät zu Beginn, worum es geht.</p></div>
-      <div class="hcard"><h3>📒 Album und Lauschis Schrank</h3>
+      <div class="hcard"><h3>📒 Album und Lauschis Kleidung</h3>
         <p>Deine Abzeichen bleiben im Album. Graue zeigen dir, wie du sie bekommst.</p>
-        <p>Mit Sternen schaltest du frei: <span id="helpRewards"></span>. Im Album kannst du Lauschi an- und ausziehen.</p></div>
+        <p>Mit Sternen schaltest du frei: <span id="helpRewards"></span>. Im Album bei „Zieh Lauschi an!“ tippst du ein Teil an, dann trägt Lauschi es überall im Spiel.</p></div>
       <div class="hcard"><h3>⏱️ ❤️ Spielmodi</h3><ul>
         <li><b>Klassisch:</b> ganz in Ruhe.</li>
         <li><b>Zeitjagd:</b> Die Uhr läuft, aber nicht, während ein Klang spielt. Jedes Paar bringt Extra-Sekunden. Ist das Feld leer, kommt ein größeres.</li>
@@ -1732,9 +1736,9 @@ function renderAlbum(){
   document.getElementById('albumInfo').innerHTML=
     `<b style="font-size:1.3em">⭐ ${meta.stars} Sterne gesammelt</b><br>`+
     (nx?`Noch ${nx.at-meta.stars} ⭐ bis: <b>${esc(nx.n)}</b>`:'Alles freigeschaltet!')+`<div class="bar"><i style="width:${pct}%"></i></div>`+
-    `<div>Lauschis Schrank (antippen zum An- und Ausziehen):</div><div class="wardrobe">`+
+    `<div class="wtitle"><b>👗 Zieh Lauschi an!</b> Tippe auf ein Teil: anziehen oder wieder ausziehen.</div><div class="wardrobe">`+
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
-      return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?'':'🔒 '}${esc(r.n)}${ok?'':` (${r.at} ⭐)`}</button>`; }).join('')+`</div>`+
+      return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?(isWorn(r.id)?'✓ ':''):'🔒 '}${esc(r.n)}${ok?'':` · ab ${r.at} ⭐`}</button>`; }).join('')+`</div>`+
     `<div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
   document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=> al[id]
     ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small><span class="cnt">${al[id].c}× verdient</span></div>`
@@ -1745,6 +1749,7 @@ document.getElementById('albumInfo').addEventListener('click',e=>{
   const id=b.dataset.w, r=TUNE.rewards.find(x=>x.id===id);
   if(r.slot==='head') meta.wear.head = meta.wear.head===id ? null : id; else meta.wear[id]=!meta.wear[id];
   ls.set('duetto_meta',meta); renderAlbum();
+  if(isWorn(id)){ const a=document.getElementById('albumLau'); a.classList.remove('hop'); void a.offsetWidth; a.classList.add('hop'); }
 });
 function openAlbum(){ renderAlbum(); document.getElementById('album').classList.remove('hidden'); }
 
