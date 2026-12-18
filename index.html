@@ -515,6 +515,12 @@
   .atab td.n{color:var(--muted)}
   .atab tr.miss td{opacity:.55}
   .atab tfoot td{background:var(--soft);font-weight:800;white-space:normal;line-height:1.2}
+  /* Version 1.6: Würfelpunkte über den Spalten */
+  .ax:has(.dice){min-width:0}
+  .ax .dice{display:block;width:58%;max-width:46px;min-width:0;fill:var(--soft);stroke:var(--muted);stroke-width:1.5}
+  .ax .dice circle{fill:var(--text);stroke:none}
+  .co .dice{width:1.25em;height:1.25em;vertical-align:-.25em;fill:var(--soft);stroke:var(--muted);stroke-width:1.5}
+  .co .dice circle{fill:var(--text);stroke:none}
 </style>
 </head>
 <body>
@@ -609,7 +615,7 @@
     </div>
     <details class="more"><summary>Mehr Optionen</summary>
       <div class="row"><label>Spielfeld-Orientierung</label>
-        <div class="seg grid3" data-key="layout"><button data-v="chess" class="on">Schachbrett</button><button data-v="symbols">Farben &amp; Zahlen</button><button data-v="clock">Uhr</button><button data-v="house">Häuser</button><button data-v="numbers">Nummern</button><button data-v="plain">Schlicht</button></div></div>
+        <div class="seg grid3" data-key="layout"><button data-v="chess" class="on">Schachbrett</button><button data-v="symbols">Farben &amp; Würfel</button><button data-v="clock">Uhr</button><button data-v="house">Häuser</button><button data-v="numbers">Nummern</button><button data-v="plain">Schlicht</button></div></div>
       <div class="row"><label>Reh Lauschi feuert an</label>
         <div class="seg" data-key="mascot"><button data-v="on" class="on">An</button><button data-v="off">Aus</button></div></div>
       <div class="row"><label>Eigene Sounds (mp3, wav, ogg) – je Datei ein Paar</label>
@@ -1170,16 +1176,20 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ROWC=[{n:'Gelb',c:'#ffe680'},{n:'Grün',c:'#8ee59b'},{n:'Rot',c:'#ff8a8a'},{n:'Orange',c:'#ffb86b'},
   {n:'Türkis',c:'#7fdbe6'},{n:'Hellblau',c:'#b5d3ff'},{n:'Lila',c:'#c7b5ff'},{n:'Rosa',c:'#ffadd0'}];
 const SYMS=[['★','Stern'],['♥','Herz'],['☾','Mond'],['☀','Sonne'],['♣','Kleeblatt'],['♦','Raute'],['▲','Dreieck'],['●','Kreis']];
+// Version 1.6: Würfelpunkte für die Spalten bei „Farben & Würfel“ (auch für Kinder, die noch keine Zahlen lesen)
+const DICE={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9]};
+function diceSvg(n){ return `<svg class="dice" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6"/>`+
+  DICE[n].map(k=>`<circle cx="${7+((k-1)%3)*8}" cy="${7+Math.floor((k-1)/3)*8}" r="2.8"/>`).join('')+`</svg>`; }
 function gridCoord(i){
   const col=i%cols, r=Math.floor(i/cols);
   if(cfg.layout==='chess') return String.fromCharCode(65+col)+(rows-r);
-  if(cfg.layout==='symbols') return ROWC[r].n+' '+(col+1);
+  if(cfg.layout==='symbols') return ROWC[r].n+', '+(col+1)+(col?' Punkte':' Punkt');
   if(cfg.layout==='numbers') return String(i+1);
   return '';
 }
 function gridCoordHtml(i){
   if(cfg.layout==='symbols'){ const r=Math.floor(i/cols), col=i%cols;
-    return `<span class="co"><span style="color:${ROWC[r].c}">●</span> ${ROWC[r].n} ${col+1}</span>`; }
+    return `<span class="co"><span style="color:${ROWC[r].c}">●</span> ${ROWC[r].n} ${diceSvg(col+1)}</span>`; }
   return `<span class="co">${gridCoord(i)}</span>`;
 }
 function coord(i){ return cards[i].co||''; }
@@ -1197,9 +1207,10 @@ function buildGrid(n){
   const L=cfg.layout, axes=(L==='chess'||L==='symbols');
   board.style.gridTemplateColumns = axes ? `.6fr repeat(${cols},1fr)` : `repeat(${cols},1fr)`;
   board.style.gap = axes ? '0' : '';
-  const ax=(t,col)=>{ const d=document.createElement('div'); d.className='ax';
+  const ax=(t,col,html)=>{ const d=document.createElement('div'); d.className='ax'; if(html){ d.innerHTML=html; board.appendChild(d); return; }
     if(col){ const sw=document.createElement('div'); sw.className='sw'; sw.style.background=col; sw.title=t; d.appendChild(sw); } else d.textContent=t;
     board.appendChild(d); };
+  if(L==='symbols'){ ax(''); for(let k=0;k<cols;k++) ax('',null,diceSvg(k+1)); }
   cards.forEach((c,i)=>{
     const col=i%cols, r=Math.floor(i/cols), rn=rows-r;
     c.co=gridCoord(i); c.coHtml=gridCoordHtml(i);
@@ -1209,11 +1220,10 @@ function buildGrid(n){
     if(L==='plain'){ board.appendChild(b); return; }
     const sq=document.createElement('div'); sq.appendChild(b);
     if(L==='chess') sq.className='sq '+((col+rn)%2===1?'dark':'light');
-    else if(L==='symbols'){ sq.className='sq cnum'; sq.style.background=ROWC[r].c; const t=document.createElement('span'); t.className='hnr'; t.textContent=col+1; sq.appendChild(t); }
+    else if(L==='symbols'){ sq.className='sq cnum'; sq.style.background=ROWC[r].c; }
     else { sq.className='sq num'; sq.dataset.sym=String(i+1); }
     board.appendChild(sq); });
   if(L==='chess'){ ax(''); for(let k=0;k<cols;k++) ax(String.fromCharCode(65+k)); }
-  if(L==='symbols'){ ax(''); for(let k=0;k<cols;k++) ax(String(k+1)); }
   const extra=axes?.6:0; boardDims={w:cols+extra, h:rows+extra};
 }
 // Uhr: Ringe mit Positionen wie Uhrzeiten (12 Uhr oben)
