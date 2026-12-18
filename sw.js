@@ -1,5 +1,5 @@
 // Lauscher Service Worker: holt immer die neueste Version, ohne Internet die gespeicherte.
-const CACHE = 'lauscher-v1-4-2';
+const CACHE = 'lauscher-v1-4-3';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

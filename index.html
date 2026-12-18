@@ -477,6 +477,20 @@
   #home .card,#setup .card{box-shadow:var(--shade)}
   .home .mode small{font-size:clamp(13px,1.9cqi,18px)}
   .banner{text-shadow:0 3px 0 rgba(0,0,0,.25);-webkit-text-stroke:3px var(--panel);paint-order:stroke fill}
+  /* Version 1.4.3: kompakter Ergebnisbildschirm, Knöpfe ohne Scrollen sichtbar */
+  .endhead{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+  .endcard .endhead h2{font-size:clamp(26px,3.2vw,42px);margin:0;line-height:1.1}
+  .endcard .endhead .stars{font-size:clamp(30px,4vw,54px);margin:0;letter-spacing:.04em}
+  .endcard>p#endSub{font-size:clamp(15px,1.6vw,20px);margin:4px 0 6px}
+  .endcard .reward{font-size:clamp(14px,1.4vw,18px);padding:6px 10px;margin-bottom:6px;line-height:1.35}
+  .endcard .reward details{margin-top:2px}
+  .endcard .rec{font-size:clamp(15px,1.5vw,20px);padding:6px 10px;margin:0 0 6px}
+  .endcard .rank li{font-size:clamp(17px,1.8vw,24px);padding:6px 0}
+  .endcard .badges{gap:4px;margin-top:0}
+  .endcard .badge{font-size:.68em!important;padding:3px 9px;border-width:1.5px}
+  .endcard .go{font-size:clamp(19px,2vw,26px);padding:12px;margin-top:8px}
+  .endcard .endrow{margin-top:8px;gap:8px}
+  .endcard .endrow button{font-size:clamp(15px,1.6vw,21px);padding:10px 8px}
 </style>
 </head>
 <body>
@@ -587,8 +601,8 @@
 
 <div class="overlay hidden" id="end">
   <div class="card endcard">
-    <h2 id="endTitle">Geschafft!</h2>
-    <div class="stars" id="endStars"></div>
+    <div class="endhead"><h2 id="endTitle">Geschafft!</h2>
+    <div class="stars" id="endStars"></div></div>
     <p id="endSub"></p>
     <div class="reward" id="endReward"></div>
     <div class="rec" id="endRec"></div>
