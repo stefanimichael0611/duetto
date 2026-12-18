@@ -501,6 +501,11 @@
   .wtitle{margin-top:6px;line-height:1.35} .wtitle b{font-size:1.1em;color:var(--text)}
   #albumLau.hop{animation:lauhop .5s ease-out}
   @keyframes lauhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(2px)}}
+  /* Version 1.5.2: im Album steht bei jedem Abzeichen, wer es wie oft hat */
+  .bcell .whos{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 5px;margin-top:5px}
+  .bcell .who{font-size:12px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--text);white-space:nowrap}
+  .bcell .who b{display:inline;font-size:12px;margin:0;color:var(--gold)}
+  .bcell .who.old{background:transparent;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1723,10 +1728,22 @@ const BADGES=[
   ['journey','🏆','Hör-Meister','Schließe die ganze Hörreise ab.'],
 ];
 const BADGE=Object.fromEntries(BADGES.map(([id,i,n,how])=>[id,{i,n,how}]));
-function albumAdd(ids){
-  const al=ls.get('duetto_album',{}), fresh=[], today=dayStr(new Date());
-  ids.forEach(id=>{ if(!BADGE[id]) return; if(!al[id]){ al[id]={c:0,d:today}; fresh.push(id); } al[id].c++; });
+// Version 1.5.2: Das Album zählt je Spieler (nach Namen). Alte Einträge ohne Namen bleiben als „früher“ stehen.
+const albumName=p=>(cfg.names[p]||'').trim()||'Spieler '+(p+1);
+function albumAdd(entries){
+  const al=ls.get('duetto_album',{}), fresh={}, today=dayStr(new Date());
+  entries.forEach(({id,who})=>{ if(!BADGE[id]) return;
+    if(!al[id]) al[id]={c:0,d:today};
+    const e=al[id]; if(!e.by) e.by={};
+    if(!e.by[who]) (fresh[who]=fresh[who]||[]).push(id);
+    e.by[who]=(e.by[who]||0)+1; e.c++; });
   ls.set('duetto_album',al); return fresh;
+}
+function whoHtml(e){
+  const by=Object.entries(e.by||{}).sort((a,b)=>b[1]-a[1]), named=by.reduce((a,x)=>a+x[1],0), old=e.c-named;
+  const rows=by.map(([w,c])=>`<span class="who"><b>${esc(w)}</b> ${c}×</span>`);
+  if(old>0) rows.push(`<span class="who old">früher ${old}×</span>`);
+  return `<div class="whos">${rows.join('')}</div>`;
 }
 function renderAlbum(){
   const al=ls.get('duetto_album',{}), got=BADGES.filter(b=>al[b[0]]).length;
@@ -1739,9 +1756,9 @@ function renderAlbum(){
     `<div class="wtitle"><b>👗 Zieh Lauschi an!</b> Tippe auf ein Teil: anziehen oder wieder ausziehen.</div><div class="wardrobe">`+
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
       return `<button type="button" data-w="${r.id}" class="${ok&&isWorn(r.id)?'on':''}" ${ok?'':'disabled'}>${ok?(isWorn(r.id)?'✓ ':''):'🔒 '}${esc(r.n)}${ok?'':` · ab ${r.at} ⭐`}</button>`; }).join('')+`</div>`+
-    `<div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
+    `<div class="note">Jeder sammelt seine eigenen Abzeichen. Tragt eure Namen bei ⚙️ Eigenes Spiel ein, dann zählt es für die richtige Person.</div><div class="note">${TUNE.rewards.filter(r=>r.pool).map(r=>hasReward(r.id)?`✅ ${esc(r.n)} freigeschaltet`:`🔒 ${esc(r.n)} ab ${r.at} ⭐`).join(' · ')} · ${got} von ${BADGES.length} Abzeichen gesammelt.</div>`;
   document.getElementById('albumGrid').innerHTML=BADGES.map(([id,i,n,how])=> al[id]
-    ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small><span class="cnt">${al[id].c}× verdient</span></div>`
+    ? `<div class="bcell got"><i>${i}</i><b>${esc(n)}</b><small>${esc(how)}</small>${whoHtml(al[id])}</div>`
     : `<div class="bcell miss"><i>${i}</i><b>???</b><small>${esc(how)}</small></div>`).join('');
 }
 document.getElementById('albumInfo').addEventListener('click',e=>{
@@ -1778,9 +1795,10 @@ function afterGame(stars){
     got.forEach(r=>lines.unshift(`🎁 Neu freigeschaltet: ${r.n}${r.pool?' (jetzt bei „Inhalt“ wählbar)':' für Lauschi'}!`));
     lines.push(`⭐ +${stars} · insgesamt ${meta.stars} Sterne.`+nextRewardText());
   }
-  const ids=new Set(team); for(let p=0;p<cfg.players;p++) badgesFor(p).forEach(b=>{ if(b.id) ids.add(b.id); });
-  const fresh=albumAdd([...ids]);
-  if(fresh.length) lines.push('✨ Neu im Album: '+fresh.map(id=>BADGE[id].i+' '+BADGE[id].n).join(', '));
+  const entries=[];
+  for(let p=0;p<cfg.players;p++){ const who=albumName(p), ids=new Set(team); badgesFor(p).forEach(b=>{ if(b.id) ids.add(b.id); }); ids.forEach(id=>entries.push({id,who})); }
+  const fresh=albumAdd(entries);
+  Object.entries(fresh).forEach(([who,ids])=>lines.push(`✨ Neu für ${who}: `+ids.map(id=>BADGE[id].i+' '+BADGE[id].n).join(', ')));
   return {lines,team};
 }
 
