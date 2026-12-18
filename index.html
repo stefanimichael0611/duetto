@@ -1760,13 +1760,21 @@ function albumAdd(entries){
     e.by[who]=(e.by[who]||0)+1; e.c++; });
   ls.set('duetto_album',al); return fresh;
 }
+// Version 1.6.1: Aufteilung der Sterne gleich unter der Überschrift (wer hat wie viele, „früher“ = ohne Namen)
+function starSplit(){
+  const by=meta.by||{}, ix=w=>{ const i=[0,1,2,3,4,5].findIndex(p=>albumName(p)===w); return i<0?9:i; };
+  const ws=[...new Set([...Array.from({length:cfg.players},(_,p)=>albumName(p)),...Object.keys(by)])].sort((a,b)=>ix(a)-ix(b)||a.localeCompare(b));
+  const parts=ws.map(w=>`<b style="color:${ix(w)<9?PCOL[ix(w)]:'var(--gold)'}">${esc(w)}: ${by[w]||0}</b>`);
+  if(meta.old) parts.push(`<span style="color:var(--muted)">früher: ${meta.old}</span>`);
+  return `<div style="margin:2px 0 4px">Sterne je Spieler: ${parts.join(' · ')}</div>`;
+}
 function renderAlbum(){
   const al=ls.get('duetto_album',{}), got=BADGES.filter(b=>al[b[0]]).length;
   document.getElementById('albumLau').innerHTML=lau.querySelector('svg').outerHTML; applyWear();
   const nx=TUNE.rewards.find(r=>r.at>meta.stars), pv=[...TUNE.rewards].reverse().find(r=>r.at<=meta.stars);
   const lo=pv?pv.at:0, pct=nx?Math.round((meta.stars-lo)/(nx.at-lo)*100):100;
   document.getElementById('albumInfo').innerHTML=
-    `<b style="font-size:1.3em">⭐ ${meta.stars} Sterne gesammelt</b> <span style="color:var(--muted)">(alle zusammen, für Lauschis Kleidung)</span><br>`+
+    `<b style="font-size:1.3em">⭐ ${meta.stars} Sterne gesammelt</b> <span style="color:var(--muted)">(alle zusammen, für Lauschis Kleidung)</span><br>`+starSplit()+
     (nx?`Noch ${nx.at-meta.stars} ⭐ bis: <b>${esc(nx.n)}</b>`:'Alles freigeschaltet!')+`<div class="bar"><i style="width:${pct}%"></i></div>`+
     `<div class="wtitle"><b>👗 Zieh Lauschi an!</b> Tippe auf ein Teil: anziehen oder wieder ausziehen.</div><div class="wardrobe">`+
     TUNE.rewards.filter(r=>!r.pool).map(r=>{ const ok=hasReward(r.id);
