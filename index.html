@@ -801,7 +801,20 @@ let showHint=false;
 
 // ---------- Audio ----------
 let ctx=null, curOut=null;
+// Version 1.6.9: Auf iPhone/iPad sollen die Töne auch kommen, wenn der Stumm-Schalter an ist.
+// iOS 17+: audioSession „playback“ (wie Musik). Ältere iOS: ein stummes <audio> im Hintergrund schaltet auf Wiedergabe um.
+let silentEl=null;
+function playEvenWhenMuted(){
+  try{ if(navigator.audioSession){ navigator.audioSession.type='playback'; return; } }catch(e){}
+  if(silentEl || !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+  try{
+    silentEl=document.createElement('audio'); silentEl.setAttribute('x-webkit-airplay','deny'); silentEl.loop=true; silentEl.preload='auto';
+    silentEl.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    silentEl.play().catch(()=>{});
+  }catch(e){}
+}
 function ensureAudio(){
+  playEvenWhenMuted();
   if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
   if(ctx && ctx.state==='suspended') ctx.resume();
 }
