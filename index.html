@@ -626,6 +626,11 @@
   .home .mode small,#dailyBtn small,#journeyBtn small,#albumBtn small{font-size:clamp(16px,2.7cqi,23px);font-weight:700;line-height:1.3;color:inherit;opacity:.92}
   @container (max-width:700px){ .home .mode{padding:12px 4px} }
   .homerow button{font-size:clamp(17px,2.8cqi,22px)}
+  /* Version 1.7.7: Zahnrad links in einem weißen Kreis, so groß wie der Play-Knopf darunter */
+  #customBtn{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;flex-shrink:0;padding:.6em 1em}
+  #customBtn .vartxt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+  #customBtn .vargear{display:grid;place-items:center;flex:none;width:clamp(58px,12cqi,80px);aspect-ratio:1;border-radius:50%;background:#fff;
+    font-style:normal;font-size:clamp(32px,6.6cqi,46px);line-height:1;text-shadow:none;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -685,7 +690,7 @@
     <h2 class="hometitle"><span class="t1 tlight">Tam-</span><b class="t2">Tamm</b></h2>
     <p class="homesub">Spitz die Ohren!</p>
     <p class="daynote" id="dayNote"></p>
-    <button type="button" class="play varbtn" id="customBtn"><span>⚙️ Spielvariante einstellen</span><small>Spieler, Knöpfe, Spielfeld, Schwierigkeit</small></button>
+    <button type="button" class="play varbtn" id="customBtn"><i class="vargear" aria-hidden="true">⚙️</i><span class="vartxt"><span>Spielvariante einstellen</span><small>Spieler, Knöpfe, Spielfeld, Schwierigkeit</small></span></button>
     <button type="button" class="play" id="qsBtn"><i class="qsplay" aria-hidden="true">▶</i><span class="qstxt"><span id="qsHead">▶ Spielen</span><small id="qsSub"></small><span class="qsline" id="qsTab" hidden></span></span><i class="qsnote n1" aria-hidden="true">♪</i><i class="qsnote n2" aria-hidden="true">♫</i></button>
     <div class="modes">
       <button type="button" class="mode" id="dailyBtn"><i>📅</i><b>Tages-Rätsel</b><small id="dailySub"></small></button>
