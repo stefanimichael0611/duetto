@@ -575,6 +575,12 @@
   #homeLau .winkl,#albumLau .winkl,#lauschi:not(.sad):not(.blink) .winkl{animation:winkl 5s ease-in-out infinite}
   @keyframes winkl{0%,86%,95%,100%{opacity:0} 88%,93%{opacity:1}}
   @media (prefers-reduced-motion:reduce){ #homeLau .lidr,#albumLau .lidr,#lauschi .lidr,#homeLau .winkl,#albumLau .winkl,#lauschi .winkl{animation:none} }
+  /* Version 1.7.3: Lauschi winkt mit dem rechten Vorderbein (beim Öffnen und am Spielende) */
+  .lauwear .wv{display:none;transform-box:view-box;transform-origin:59.75px 89px}
+  .waving .wv{display:inline;animation:wave 2.4s ease-in-out 1 both}
+  .waving .legr{visibility:hidden}
+  @keyframes wave{0%,100%{transform:rotate(0)}18%{transform:rotate(-125deg)}30%{transform:rotate(-100deg)}42%{transform:rotate(-130deg)}54%{transform:rotate(-100deg)}66%{transform:rotate(-125deg)}84%{transform:rotate(0)}}
+  @media (prefers-reduced-motion:reduce){ .waving .wv{animation:none;display:none} .waving .legr{visibility:visible} }
 </style>
 </head>
 <body>
@@ -600,10 +606,11 @@
 <div id="lauschi" class="off lauwear" aria-live="polite">
   <!-- Version 1.7.1: Ohren größer (1.28), dunkelbraun mit pinkem Rand, innen rosa. 1.7.2: haselbraune Augen -->
   <svg viewBox="0 0 100 112" aria-hidden="true"><g class="owl">
-    <rect x="37" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/><rect x="56.5" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/>
-    <ellipse cx="40.2" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/><ellipse cx="59.8" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/>
+    <rect x="37" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/>
+    <ellipse cx="40.2" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/><g class="legr"><rect x="56.5" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/><ellipse cx="59.8" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/></g>
     <ellipse cx="50" cy="84" rx="23" ry="15" fill="#C98A4B"/><ellipse cx="50" cy="89" rx="12" ry="8" fill="#F3E2C8"/>
     <circle cx="32" cy="81" r="2" fill="#FFF6E8"/><circle cx="36" cy="75" r="1.6" fill="#FFF6E8"/><circle cx="68" cy="81" r="2" fill="#FFF6E8"/><circle cx="64" cy="75" r="1.6" fill="#FFF6E8"/>
+    <g class="wv"><rect x="56.5" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/><ellipse cx="59.8" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/></g>
     <g class="wing wl"><g transform="translate(33 42) scale(1.28) translate(-33 -42)"><path d="M34 37C26 20 14 10 3 10C3 24 14 41 31 47Z" fill="#7A4521" stroke="#E84F8A" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 39C25 25 16 16 8 15C9 26 17 38 29 43Z" fill="#F4A0B8"/></g></g>
     <g class="wing wr"><g transform="translate(67 42) scale(1.28) translate(-67 -42)"><path d="M66 37C74 20 86 10 97 10C97 24 86 41 69 47Z" fill="#7A4521" stroke="#E84F8A" stroke-width="1.8" stroke-linejoin="round"/><path d="M68 39C75 25 84 16 92 15C91 26 83 38 71 43Z" fill="#F4A0B8"/></g></g>
     <ellipse cx="50" cy="50" rx="25" ry="25" fill="#C98A4B"/>
@@ -1488,7 +1495,7 @@ function finish(early,reason){
     document.getElementById('endReward').innerHTML=''; const r=document.getElementById('endRec'); r.textContent=''; r.style.display='none';
     ['nextBtn','mapBtn','shareResBtn','setupBtn'].forEach(id=>document.getElementById(id).hidden=true);
     setEndMain(document.getElementById('againBtn'),'Los geht’s ▶');
-    document.getElementById('end').classList.remove('hidden'); placeLauschi(); return;
+    document.getElementById('end').classList.remove('hidden'); placeLauschi(); waveLau(lau); return;
   }
   const timeout=reason==='timeout', done=!early, stars=done?calcStars():0;
   const recEl=document.getElementById('endRec'), old=getRec(), best=Math.max(...points), bp=points.indexOf(best);
@@ -1549,7 +1556,7 @@ function finish(early,reason){
   const ag=document.getElementById('againBtn');
   ag.textContent = ctxMode.type==='daily' ? 'Nochmal üben' : 'Nochmal spielen';
   if(!nb.hidden){ setEndMain(nb); document.querySelector('#end .endrow').prepend(ag); ag.className=''; } else setEndMain(ag);
-  document.getElementById('end').classList.remove('hidden');
+  document.getElementById('end').classList.remove('hidden'); waveLau(lau);
   placeLauschi();
 }
 
@@ -1997,6 +2004,7 @@ function startDaily(){ const di=dailyInfo(); startSpecial({type:'daily'},{pairs:
 function startTutorial(){ ls.set('duetto_tut',1); startSpecial({type:'tutorial'},{players:1,pairs:2,pools:['melody'],layout:'plain',mascot:'on'}); }
 // Startbildschirm: ruhig, ein großer Knopf. „Eigenes Spiel“ ist ein eigener Bildschirm.
 function openHome(){
+  setTimeout(()=>waveLau(document.getElementById('homeLau')),300);
   stopAll(); stopTimer(); peek=false; closeMenu();
   lau.classList.remove('front'); lau.style.visibility='';
   ['end','bye','journey','album','setup'].forEach(id=>document.getElementById(id).classList.add('hidden'));
@@ -2027,6 +2035,9 @@ const APP_URL=(location.protocol.startsWith('http') && !/claude/i.test(location.
   : 'https://claude.ai/artifact/P4gZmnSJF4pV5LBSTgm8bW';
 freeCfg=clone(cfg);
 document.getElementById('homeLau').innerHTML=lau.querySelector('svg').outerHTML;
+// Lauschi winkt einmal zur Begrüßung (1.7.3)
+function waveLau(el){ if(!el) return; el.classList.remove('waving'); void el.offsetWidth; el.classList.add('waving'); clearTimeout(el._wv); el._wv=setTimeout(()=>el.classList.remove('waving'),2600); }
+setTimeout(()=>waveLau(document.getElementById('homeLau')),500);
 syncSetupUI(); applyWear();
 // Anleitung: über die Knöpfe „So geht's“, beim allerersten Öffnen einmal von selbst
 function openHelp(){
