@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TammTamm">
 <title>TammTamm – Spitz die Ohren!</title>
-<meta name="claude:search" content="TammTamm ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Hörreise durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
+<meta name="claude:search" content="TammTamm ist ein Paare-Spiel zum Hören und Sehen für die ganze Familie: Knöpfe antippen, Klänge, Geräusche, Bilder oder Rechenaufgaben anhören und die passenden Paare finden. Mit Reh Lauschi, Tages-Rätsel, Lauschis Abenteuer durch vier Welten, Sternen, Abzeichen-Album, Zeitjagd und Herzen-Modus. Ein Memory-Spiel mit Tönen in heller, ruhiger und gut lesbarer Optik, auch für Ältere.">
 
 <style>
   :root{
@@ -245,7 +245,7 @@
   .badge i{font-style:normal;font-size:1.2em}
   .badge small{font-weight:500;color:#cfe0d5;font-size:.8em}
   @keyframes badgeIn{0%{transform:scale(0) rotate(-15deg);opacity:0}100%{transform:none;opacity:1}}
-  /* ---------- Neu: Spielarten, Sterne, Album, Hörreise, Zeitjagd, Herzen, Lauschi-Ohr ---------- */
+  /* ---------- Neu: Spielarten, Sterne, Album, Lauschis Abenteuer, Zeitjagd, Herzen, Lauschi-Ohr ---------- */
   .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 14px}
   @container (max-width:700px){ .modes{grid-template-columns:1fr 1fr} }
   .mode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:16px;border:2px solid var(--line);
@@ -461,7 +461,7 @@
   #hud .chip.urgent{color:var(--bad)}
   #jokerBtn{background:var(--heard);border-color:var(--heard-line);color:var(--heard-text)}
   #jokerBtn.armed{background:var(--heard-line);color:#2a2200}
-  /* Hörreise und Album */
+  /* Lauschis Abenteuer und Album */
   .station,.bcell{background:var(--key);border-color:var(--line);color:var(--text)}
   .station .st,.bcell .cnt{color:var(--gold)}
   .station.next{border-color:var(--heard-line);box-shadow:0 0 0 3px var(--heard)}
@@ -556,6 +556,19 @@
   .qstab{width:100%;box-sizing:border-box;align-self:stretch}
   .play .qsrow span{font-size:inherit;opacity:.85;font-weight:600} .qsrow b{font-weight:800;text-align:right}
   .play span#qsHead.again{font-size:clamp(26px,5.4cqi,42px)}
+  /* Version 1.7.1: „Nochmal so spielen“ mit großem Abspielkreis und Noten im Hintergrund */
+  .qsplay,.qsnote{display:none;font-style:normal}
+  .qstxt{display:flex;flex-direction:column;align-items:center;gap:2px}
+  #qsBtn.again{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;position:relative;overflow:hidden;flex-shrink:0;padding:.6em 1em;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent))}
+  #qsBtn.again .qstxt{align-items:flex-start;position:relative;z-index:1}
+  #qsBtn.again .qsplay{display:grid;place-items:center;flex:none;width:clamp(58px,12cqi,80px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--accent);
+    font-size:clamp(26px,5.4cqi,36px);padding-left:.12em;box-sizing:border-box;box-shadow:0 4px 0 var(--accent-edge);position:relative;z-index:1}
+  #qsBtn.again #qsHead{font-size:clamp(26px,5.4cqi,42px);line-height:1.1}
+  #qsBtn .qsline{display:block;font-size:clamp(16px,3.2cqi,22px);font-weight:700;margin-top:4px}
+  #qsBtn.again .qsnote{display:block;position:absolute;opacity:.18;pointer-events:none;font-weight:900;line-height:1}
+  #qsBtn.again .n1{right:12px;top:2px;font-size:clamp(44px,9cqi,64px);transform:rotate(12deg)}
+  #qsBtn.again .n2{right:clamp(58px,13cqi,96px);bottom:0;font-size:clamp(32px,6.5cqi,48px);transform:rotate(-10deg)}
 </style>
 </head>
 <body>
@@ -579,13 +592,14 @@
 </footer>
 
 <div id="lauschi" class="off lauwear" aria-live="polite">
+  <!-- Version 1.7.1: Ohren größer (1.28), dunkelbraun mit pinkem Rand, innen rosa -->
   <svg viewBox="0 0 100 112" aria-hidden="true"><g class="owl">
     <rect x="37" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/><rect x="56.5" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/>
     <ellipse cx="40.2" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/><ellipse cx="59.8" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/>
     <ellipse cx="50" cy="84" rx="23" ry="15" fill="#C98A4B"/><ellipse cx="50" cy="89" rx="12" ry="8" fill="#F3E2C8"/>
     <circle cx="32" cy="81" r="2" fill="#FFF6E8"/><circle cx="36" cy="75" r="1.6" fill="#FFF6E8"/><circle cx="68" cy="81" r="2" fill="#FFF6E8"/><circle cx="64" cy="75" r="1.6" fill="#FFF6E8"/>
-    <g class="wing wl"><path d="M34 37C26 20 14 10 3 10C3 24 14 41 31 47Z" fill="#B8743A"/><path d="M32 39C25 25 16 16 8 15C9 26 17 38 29 43Z" fill="#F6D2B8"/></g>
-    <g class="wing wr"><path d="M66 37C74 20 86 10 97 10C97 24 86 41 69 47Z" fill="#B8743A"/><path d="M68 39C75 25 84 16 92 15C91 26 83 38 71 43Z" fill="#F6D2B8"/></g>
+    <g class="wing wl"><g transform="translate(33 42) scale(1.28) translate(-33 -42)"><path d="M34 37C26 20 14 10 3 10C3 24 14 41 31 47Z" fill="#7A4521" stroke="#E84F8A" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 39C25 25 16 16 8 15C9 26 17 38 29 43Z" fill="#F4A0B8"/></g></g>
+    <g class="wing wr"><g transform="translate(67 42) scale(1.28) translate(-67 -42)"><path d="M66 37C74 20 86 10 97 10C97 24 86 41 69 47Z" fill="#7A4521" stroke="#E84F8A" stroke-width="1.8" stroke-linejoin="round"/><path d="M68 39C75 25 84 16 92 15C91 26 83 38 71 43Z" fill="#F4A0B8"/></g></g>
     <ellipse cx="50" cy="50" rx="25" ry="25" fill="#C98A4B"/>
     <circle cx="44" cy="32" r="1.7" fill="#FFF6E8"/><circle cx="56" cy="31" r="1.7" fill="#FFF6E8"/><circle cx="50" cy="36" r="1.3" fill="#FFF6E8"/>
     <circle cx="39" cy="49" r="8.5" fill="#fff"/><circle cx="61" cy="49" r="8.5" fill="#fff"/>
@@ -614,10 +628,10 @@
     <p class="homesub">Spitz die Ohren!</p>
     <p class="daynote" id="dayNote"></p>
     <button type="button" class="play varbtn" id="customBtn"><span>⚙️ Spielvariante einstellen</span><small>Spieler, Knöpfe, Spielfeld, Schwierigkeit</small></button>
-    <button type="button" class="play" id="qsBtn"><span id="qsHead">▶ Spielen</span><small id="qsSub"></small><div class="qstab" id="qsTab" hidden></div></button>
+    <button type="button" class="play" id="qsBtn"><i class="qsplay" aria-hidden="true">▶</i><span class="qstxt"><span id="qsHead">▶ Spielen</span><small id="qsSub"></small><span class="qsline" id="qsTab" hidden></span></span><i class="qsnote n1" aria-hidden="true">♪</i><i class="qsnote n2" aria-hidden="true">♫</i></button>
     <div class="modes">
       <button type="button" class="mode" id="dailyBtn"><i>📅</i><b>Tages-Rätsel</b><small id="dailySub"></small></button>
-      <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Hörreise</b><small id="journeySub"></small></button>
+      <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Lauschis Abenteuer</b><small id="journeySub"></small></button>
       <button type="button" class="mode" id="albumBtn"><i>🏆</i><b>Rangliste</b><small id="albumSub"></small></button>
     </div>
     <div class="homerow"><button type="button" id="helpBtn">❓ So geht's</button><button type="button" class="shareOpen">📤 Teilen</button></div>
@@ -704,7 +718,7 @@
 
 <div class="overlay hidden" id="journey">
   <div class="card big journey">
-    <h2>🗺️ Lauschis Hörreise</h2>
+    <h2>🗺️ Lauschis Abenteuer</h2>
     <p id="journeyInfo"></p>
     <div id="journeyMap"></div>
     <button class="go tback" id="journeyClose" type="button">Zurück</button>
@@ -745,7 +759,7 @@
       <div class="hcard"><h3>📅 Tages-Rätsel</h3>
         <p>Jeden Tag ein neues Spielfeld, für alle gleich. Dein <b>erstes Spiel des Tages</b> zählt, danach kannst du üben.</p>
         <p>Mit <b>„Ergebnis teilen“</b> schickst du deine Kästchen an die Familie (🟩 Treffer, ⬜ daneben). Wer braucht die wenigsten Versuche?</p></div>
-      <div class="hcard"><h3>🗺️ Lauschis Hörreise</h3>
+      <div class="hcard"><h3>🗺️ Lauschis Abenteuer</h3>
         <p>Vier Welten mit je vier Stationen: Bauernhof, Stadt, Konzertsaal und Weltall. Jede Station bringt bis zu 3 Sterne.</p>
         <p>Schon <b>1 Stern öffnet die nächste Station</b>. Lauschi verrät zu Beginn, worum es geht.</p></div>
       <div class="hcard"><h3>🏆 Rangliste und Lauschis Kleidung</h3>
@@ -1512,7 +1526,7 @@ function finish(early,reason){
     order.forEach(p=>{ const li=document.createElement('li'); li.style.setProperty('--pc',PCOL[p]);
       li.innerHTML=`<span style="color:${PCOL[p]}">${esc(pname(p))}</span><span><b>${points[p]} Punkte</b> <small>· ${scores[p]} ${scores[p]===1?'Paar':'Paare'} · beste Serie ${bestStreak[p]}</small></span>`+badgeHtml(badgesFor(p).slice(0,4),PCOL[p],.4+rank.children.length*.35); rank.appendChild(li); });
   }
-  // Sterne, Belohnungen, Album, Tages-Rätsel und Hörreise
+  // Sterne, Belohnungen, Album, Tages-Rätsel und Lauschis Abenteuer
   document.getElementById('endStars').innerHTML = done ? starsHtml(stars) : '';
   const extra = done ? afterGame(stars) : {lines:[],team:[]};
   document.getElementById('endReward').innerHTML = !extra.lines.length ? '' : esc(extra.lines[0])
@@ -1540,7 +1554,7 @@ function setEndMain(btn,text){
   btn.className='go'; if(text) btn.textContent=text; main.appendChild(btn);
 }
 // =====================================================================================
-// Neu: Spielarten (Tages-Rätsel, Hörreise, Zeitjagd, Herzen), Sterne, Album, Lauschis Schrank,
+// Neu: Spielarten (Tages-Rätsel, Lauschis Abenteuer, Zeitjagd, Herzen), Sterne, Album, Lauschis Schrank,
 // Ton-Bild-Paare, Instrumenten-Paare und der Lauschi-Ohr-Joker
 // =====================================================================================
 
@@ -1577,7 +1591,7 @@ function voice(type,f1,f2,t,d,o,vol,lp,opt={}){
   os.start(t); os.stop(t+d+.05); lfos.forEach(l=>{ l.start(t); l.stop(t+d+.05); });
   return os;
 }
-// g: Gruppe (für die Hörreise), clash: ein Geräusch, das zu ähnlich klingt und dann nicht im selben Spiel vorkommt
+// g: Gruppe (für Lauschis Abenteuer), clash: ein Geräusch, das zu ähnlich klingt und dann nicht im selben Spiel vorkommt
 const SOUNDPICS=[
   {g:'animal',e:'🐮',name:'Kuh',fn:(t,o)=>{ voice('sawtooth',125,98,t,1.3,o,.4,650,{att:.12}); voice('sawtooth',250,196,t,1.3,o,.08,900,{att:.12}); return 1.5; }},
   {g:'animal',e:'🐶',name:'Hund',fn:(t,o)=>{ [0,.38].forEach(s=>{ voice('sawtooth',330,170,t+s,.17,o,.4,1600,{att:.01}); nburst(t+s,.12,o,'bandpass',900,.25,2); }); return .9; }},
@@ -1722,7 +1736,7 @@ async function shareDaily(){
   setTimeout(()=>b.textContent='📤 Ergebnis teilen',2600);
 }
 
-// ---------- Lauschis Hörreise: vier Welten mit je vier Stationen ----------
+// ---------- Lauschis Abenteuer: vier Welten mit je vier Stationen ----------
 const JOURNEY=[
   {icon:'🐮',name:'Bauernhof',st:[
     {pairs:4,pools:['animal'],layout:'house',hint:'Erst mal schauen: Tierbilder!'},
@@ -1799,8 +1813,8 @@ const BADGES=[
   ['daily','📅','Tages-Rätsler','Löse ein Tages-Rätsel.'],
   ['time','⏱️','Zeitjäger','Erreiche Runde 3 in der Zeitjagd.'],
   ['heart','❤️','Mit Herz','Schaffe den Herzen-Modus ohne Lauschis Hilfe.'],
-  ['world','🗺️','Weltenbummler','Schließe eine Welt der Hörreise ab.'],
-  ['journey','🏆','Hör-Meister','Schließe die ganze Hörreise ab.'],
+  ['world','🗺️','Weltenbummler','Schließe eine Welt von Lauschis Abenteuer ab.'],
+  ['journey','🏆','Hör-Meister','Schließe Lauschis ganzes Abenteuer ab.'],
 ];
 const BADGE=Object.fromEntries(BADGES.map(([id,i,n,how])=>[id,{i,n,how}]));
 // Version 1.5.2: Das Album zählt je Spieler (nach Namen). Alte Einträge ohne Namen bleiben als „früher“ stehen.
@@ -1882,7 +1896,7 @@ document.getElementById('albumInfo').addEventListener('click',e=>{
 });
 function openAlbum(){ renderAlbum(); document.getElementById('album').classList.remove('hidden'); }
 
-// ---------- Nach dem Spiel: Sterne gutschreiben, Album füllen, Tages-Rätsel und Hörreise speichern ----------
+// ---------- Nach dem Spiel: Sterne gutschreiben, Album füllen, Tages-Rätsel und Lauschis Abenteuer speichern ----------
 function afterGame(stars){
   const lines=[], team=[], allMoves=moves.reduce((a,b)=>a+b,0);
   if(stars===3) team.push('stars3');
@@ -1899,7 +1913,7 @@ function afterGame(stars){
     jr[i]=Math.max(jr[i]||0,stars); ls.set('duetto_journey',jr);
     const wDone=a=>[0,1,2,3].every(k=>(a[w*4+k]||0)>0), allDone=a=>STATIONS.every((_,k)=>(a[k]||0)>0);
     if(stars>0 && !wDone(before) && wDone(jr)){ team.push('world'); lines.push(`🗺️ Welt „${JOURNEY[w].name}“ abgeschlossen!`); }
-    if(stars>0 && !allDone(before) && allDone(jr)){ team.push('journey'); lines.push('🏆 Die ganze Hörreise geschafft! Du bist Hör-Meister!'); }
+    if(stars>0 && !allDone(before) && allDone(jr)){ team.push('journey'); lines.push('🏆 Lauschis ganzes Abenteuer geschafft! Du bist Hör-Meister!'); }
     if(stars===0) lines.push('Diesmal gab es keinen Stern. Versuch es gleich nochmal!');
   }
   if(stars>0){
@@ -1943,19 +1957,21 @@ function syncSetupUI(){
 const tutPending=()=>!ls.get('duetto_tut',0) && !readDays();
 function refreshTiles(){
   { const tut=tutPending(), tab=document.getElementById('qsTab');
-    document.getElementById('qsHead').textContent = tut ? '▶ Spielen' : '▶ Nochmal so spielen';
-    document.getElementById('qsHead').classList.toggle('again',!tut);
-    document.getElementById('qsSub').textContent = tut ? 'Erste Runde: Lauschi zeigt dir, wie es geht' : 'mit deinen Einstellungen vom letzten Mal:';
-    document.getElementById('qsSub').classList.toggle('qsintro',!tut);
+    document.getElementById('qsBtn').classList.toggle('again',!tut);
+    document.getElementById('qsHead').textContent = tut ? '▶ Spielen' : 'Nochmal so spielen';
+    document.getElementById('qsSub').textContent = tut ? 'Erste Runde: Lauschi zeigt dir, wie es geht' : '';
+    document.getElementById('qsSub').hidden = !tut;
     tab.hidden = tut;
-    if(!tut){ const rows=[['Spieler',cfg.players],['Knöpfe',cfg.pairs*2],['Inhalt',cfg.pools.map(p=>POOLNAMES[p]).join(', ')]];
-      if(cfg.mode==='time') rows.push(['Modus','⏱️ Zeitjagd']); else if(cfg.mode==='hearts') rows.push(['Modus','❤️ Herzen']);
-      tab.innerHTML = rows.map(([k,v])=>`<div class="qsrow"><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join(''); } }
+    if(!tut){ const bits=[`👥 ${cfg.players}`,`🔘 ${cfg.pairs*2}`,`🎵 ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`];
+      if(cfg.mode==='time') bits.push('⏱️ Zeitjagd'); else if(cfg.mode==='hearts') bits.push('❤️ Herzen');
+      tab.textContent = bits.join(' · ');
+      document.getElementById('qsBtn').setAttribute('aria-label',`Nochmal so spielen: ${cfg.players} Spieler, ${cfg.pairs*2} Knöpfe, ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`); }
+    else document.getElementById('qsBtn').removeAttribute('aria-label'); }
   const di=dailyInfo(), sv=getDaily(), done=sv&&sv.date===di.key;
   document.getElementById('dailyBtn').classList.toggle('done',!!done);
   document.getElementById('dailySub').textContent= done ? `✅ Nr. ${di.no} geschafft: ${'⭐'.repeat(sv.stars)} · ${sv.moves} Versuche` : `Nr. ${di.no} · heute neu, für alle gleich`;
   const jr=getJourney();
-  document.getElementById('journeySub').textContent=`${jr.filter(x=>x>0).length} von ${STATIONS.length} Stationen · ${jr.reduce((a,b)=>a+(b||0),0)} ⭐`;
+  document.getElementById('journeySub').textContent=`${JOURNEY.length} Welten · ${jr.filter(x=>x>0).length} von ${STATIONS.length} Stationen`;
   const al=ls.get('duetto_album',{});
   document.getElementById('albumSub').textContent=`${BADGES.filter(b=>al[b[0]]).length} von ${BADGES.length} Abzeichen · ⭐ ${meta.stars}`;
 }
