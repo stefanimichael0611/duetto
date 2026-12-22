@@ -569,6 +569,12 @@
   #qsBtn.again .qsnote{display:block;position:absolute;opacity:.18;pointer-events:none;font-weight:900;line-height:1}
   #qsBtn.again .n1{right:12px;top:2px;font-size:clamp(44px,9cqi,64px);transform:rotate(12deg)}
   #qsBtn.again .n2{right:clamp(58px,13cqi,96px);bottom:0;font-size:clamp(32px,6.5cqi,48px);transform:rotate(-10deg)}
+  /* Version 1.7.2: Lauschi zwinkert alle paar Sekunden mit dem rechten Auge */
+  #homeLau .lidr,#albumLau .lidr,#lauschi:not(.sad):not(.blink) .lidr{animation:wink 5s ease-in-out infinite}
+  @keyframes wink{0%,84%,100%{transform:scaleY(0)} 88%,93%{transform:scaleY(1.8)}}
+  #homeLau .winkl,#albumLau .winkl,#lauschi:not(.sad):not(.blink) .winkl{animation:winkl 5s ease-in-out infinite}
+  @keyframes winkl{0%,86%,95%,100%{opacity:0} 88%,93%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){ #homeLau .lidr,#albumLau .lidr,#lauschi .lidr,#homeLau .winkl,#albumLau .winkl,#lauschi .winkl{animation:none} }
 </style>
 </head>
 <body>
@@ -592,7 +598,7 @@
 </footer>
 
 <div id="lauschi" class="off lauwear" aria-live="polite">
-  <!-- Version 1.7.1: Ohren größer (1.28), dunkelbraun mit pinkem Rand, innen rosa -->
+  <!-- Version 1.7.1: Ohren größer (1.28), dunkelbraun mit pinkem Rand, innen rosa. 1.7.2: haselbraune Augen -->
   <svg viewBox="0 0 100 112" aria-hidden="true"><g class="owl">
     <rect x="37" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/><rect x="56.5" y="88" width="6.5" height="21" rx="3.2" fill="#A86A33"/>
     <ellipse cx="40.2" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/><ellipse cx="59.8" cy="109.5" rx="4" ry="2.1" fill="#5A3A22"/>
@@ -603,9 +609,9 @@
     <ellipse cx="50" cy="50" rx="25" ry="25" fill="#C98A4B"/>
     <circle cx="44" cy="32" r="1.7" fill="#FFF6E8"/><circle cx="56" cy="31" r="1.7" fill="#FFF6E8"/><circle cx="50" cy="36" r="1.3" fill="#FFF6E8"/>
     <circle cx="39" cy="49" r="8.5" fill="#fff"/><circle cx="61" cy="49" r="8.5" fill="#fff"/>
-    <g class="pup"><circle cx="39" cy="50" r="6.3" fill="#2B1E18"/><circle cx="61" cy="50" r="6.3" fill="#2B1E18"/>
+    <g class="pup"><circle cx="39" cy="50" r="6.3" fill="#6B3E1F"/><circle cx="61" cy="50" r="6.3" fill="#6B3E1F"/><circle cx="39" cy="50" r="3.3" fill="#1A120E"/><circle cx="61" cy="50" r="3.3" fill="#1A120E"/>
       <circle cx="41.4" cy="47.6" r="2.1" fill="#fff"/><circle cx="63.4" cy="47.6" r="2.1" fill="#fff"/></g>
-    <rect class="lid" x="29.5" y="40" width="19" height="10" rx="3" fill="#C98A4B"/><rect class="lid" x="51.5" y="40" width="19" height="10" rx="3" fill="#C98A4B"/>
+    <rect class="lid" x="29.5" y="40" width="19" height="10" rx="3" fill="#C98A4B"/><rect class="lid lidr" x="51.5" y="40" width="19" height="10" rx="3" fill="#C98A4B"/><path class="winkl" d="M54 51Q61 45 68 51" stroke="#3A2A22" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
     <ellipse cx="32.5" cy="59" rx="3.8" ry="2.3" fill="#F2A7A0"/><ellipse cx="67.5" cy="59" rx="3.8" ry="2.3" fill="#F2A7A0"/>
     <ellipse cx="50" cy="64.5" rx="12" ry="10.5" fill="#F3E2C8"/><ellipse cx="50" cy="59.5" rx="5" ry="3.4" fill="#3A2A22"/>
     <path d="M46 65.5Q50 69 54 65.5" stroke="#3A2A22" stroke-width="1.5" fill="none" stroke-linecap="round"/>
