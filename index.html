@@ -581,6 +581,31 @@
   .waving .legr{visibility:hidden}
   @keyframes wave{0%,100%{transform:rotate(0)}18%{transform:rotate(-125deg)}30%{transform:rotate(-100deg)}42%{transform:rotate(-130deg)}54%{transform:rotate(-100deg)}66%{transform:rotate(-125deg)}84%{transform:rotate(0)}}
   @media (prefers-reduced-motion:reduce){ .waving .wv{animation:none;display:none} .waving .legr{visibility:visible} }
+  /* Version 1.7.4: „Mehr Optionen“ fällt mehr auf: Rand in den Titelfarben, Kurzinhalt, Pfeil, kurzes Leuchten */
+  .more{border:3px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--p0),var(--p1)) border-box;padding:12px 16px}
+  .more summary{list-style:none;display:flex;align-items:center;gap:12px}
+  .more summary::-webkit-details-marker{display:none}
+  .more .mtxt{flex:1;display:flex;flex-direction:column;gap:2px}
+  .more .mhead{font-size:clamp(20px,2.6cqi,26px);font-weight:900;color:var(--text)}
+  .more summary small{font-size:clamp(14px,1.8cqi,17px);font-weight:600;color:var(--muted)}
+  .more .mchev{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(90deg,var(--p0),var(--p1));color:#fff;transition:transform .25s;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  @media (prefers-color-scheme:dark){ .more .mchev{color:#12171a} }
+  .more[open] .mchev{transform:rotate(180deg)}
+  .more:not([open]){animation:moreglow 1.6s ease-in-out 2 .6s}
+  @keyframes moreglow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--p1) 35%,transparent)}}
+  @media (prefers-reduced-motion:reduce){ .more:not([open]){animation:none} }
+  /* Version 1.7.5: Spieler stehen links direkt neben dem Titel */
+  header{justify-content:flex-start;column-gap:clamp(16px,2.4vw,36px)}
+  /* Version 1.7.5: Wer dran ist, steht farbig gefüllt und etwas größer da, die anderen treten zurück */
+  #players .pl{transition:transform .2s,opacity .2s}
+  #players .pl:not(.active){opacity:.55}
+  #players .pl.active{background:currentColor;border-color:currentColor;transform:scale(1.1);box-shadow:0 4px 14px rgba(0,0,0,.3);margin:0 6px}
+  #players .pl.active span,#players .pl.active b{color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  #players .pl.active .dot{background:#fff !important}
+  #players .turn{font-size:.72em;font-weight:900;text-transform:uppercase;letter-spacing:.04em;background:rgba(255,255,255,.28);border-radius:999px;padding:.1em .55em}
+  /* Version 1.7.5: Einstellungen im grünen Knopf in Worten, groß und kontrastreich (auch für ältere Augen) */
+  #qsBtn .qsline{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #qsBtn .qspill{font-size:clamp(17px,3.4cqi,22px);font-weight:800;line-height:1.2;padding:.22em .65em;border-radius:999px;background:rgba(255,255,255,.88);color:#0b2a20;text-shadow:none}
 </style>
 </head>
 <body>
@@ -676,7 +701,7 @@
           <div class="note">Zeitjagd: gegen die Uhr. Herzen: 3 Fehlgriffe frei, dann hilft Lauschi.</div></div>
       </section>
     </div>
-    <details class="more"><summary>Mehr Optionen</summary>
+    <details class="more"><summary><span class="mtxt"><span class="mhead">🎛️ Mehr Optionen</span><small>Spielfeld · Lauschi an/aus · eigene Sounds</small></span><b class="mchev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></summary>
       <div class="row"><label>Spielfeld-Orientierung</label>
         <div class="seg grid3" data-key="layout"><button data-v="chess" class="on">Schachbrett</button><button data-v="symbols">Farben &amp; Würfel</button><button data-v="clock">Uhr</button><button data-v="house">Häuser</button><button data-v="numbers">Nummern</button><button data-v="plain">Schlicht</button></div></div>
       <div class="row"><label>Reh Lauschi feuert an</label>
@@ -782,8 +807,8 @@
         <li><b>Klassisch:</b> ganz in Ruhe.</li>
         <li><b>Zeitjagd:</b> Die Uhr läuft, aber nicht, während ein Klang spielt. Jedes Paar bringt Extra-Sekunden. Ist das Feld leer, kommt ein größeres.</li>
         <li><b>Herzen:</b> 3 Fehlgriffe sind frei. Danach zeigt Lauschi ein Paar und füllt die Herzen wieder auf.</li></ul></div>
-      <div class="hcard"><h3>👂 Lauschi-Ohr</h3>
-        <p>Einmal pro Spiel: Tippe oben auf <b>👂 Lauschi-Ohr</b> und dann auf einen Knopf. Du hörst ihn an, aber es <b>zählt nicht als Versuch</b> und du bleibst dran.</p></div>
+      <div class="hcard"><h3>👂 Joker: gratis hinhören</h3>
+        <p>Einmal pro Spiel: Tippe oben auf <b>👂 Joker</b> und dann auf einen Knopf. Du hörst ihn an, aber es <b>zählt nicht als Versuch</b> und du bleibst dran.</p></div>
       <div class="hcard"><h3>💡 Noch ein paar Tipps</h3><ul>
         <li><b>▶ Spielen</b> startet mit deinen letzten Einstellungen. Alles selbst einstellen kannst du unter <b>⚙️ Spielvariante einstellen</b>.</li>
         <li><b>Text-Hilfe</b> im Menü ☰ schreibt die Namen der Klänge auf die Knöpfe.</li>
@@ -1229,13 +1254,14 @@ function helloText(rec,days){
   if(run.mode==='hearts') return `Du hast ${TUNE.hearts} Herzen. Sind sie weg, helfe ich dir!`;
   return rec ? `Rekord hier: ${rec.pts} Punkte. Knackt ihr ihn?` : days>1 ? `Schon ${days} Tage in Folge! ${line('hello')}` : line('hello');
 }
-function turnText(){ return cfg.players>1 ? `${pname(cur)} ist dran.` : 'Finde alle Paare mit möglichst wenigen Versuchen.'; }
+// 1.7.5: Wer dran ist, zeigt der umrandete Spieler oben; der Satz „… ist dran.“ entfällt
+function turnText(){ return cfg.players>1 ? '' : 'Finde alle Paare mit möglichst wenigen Versuchen.'; }
 function say_msg(t){ msg.textContent=t; }
 function renderPlayers(){
   const box=document.getElementById('players'); box.innerHTML='';
   for(let p=0;p<cfg.players;p++){
     const d=document.createElement('div'); d.className='pl'+(p===cur?' active':''); d.style.color=PCOL[p];
-    d.innerHTML=`<span class="dot" style="background:${PCOL[p]}"></span><span style="color:var(--text)">${esc(pname(p))}</span><b style="color:var(--text)">${points[p]} P</b><span class="sub">${scores[p]} ${scores[p]===1?'Paar':'Paare'}</span>`+(p===cur&&streak>=2?`<span class="fire">🔥${streak}</span>`:'')+(cfg.pools.includes('math')?`<span class="sub" style="font-size:.8em">${LVNAME[cfg.levels[p]]}</span>`:'')+
+    d.innerHTML=(p===cur&&cfg.players>1?'<span class="turn">ist dran</span>':'')+`<span class="dot" style="background:${PCOL[p]}"></span><span style="color:var(--text)">${esc(pname(p))}</span><b style="color:var(--text)">${points[p]} P</b><span class="sub">${scores[p]} ${scores[p]===1?'Paar':'Paare'}</span>`+(p===cur&&streak>=2?`<span class="fire">🔥${streak}</span>`:'')+(cfg.pools.includes('math')?`<span class="sub" style="font-size:.8em">${LVNAME[cfg.levels[p]]}</span>`:'')+
       (cfg.players===1?`<span class="sub">· Versuche ${moves[0]}</span>`:'');
     box.appendChild(d);
   }
@@ -1453,7 +1479,7 @@ async function press(i){
     await sleep(800);
     setState(a,''); setState(i,'');
     if(cfg.players>1) cur=(cur+1)%cfg.players;
-    renderPlayers(); say_msg(cfg.players>1?`Leider nicht. ${turnText()}`:'Leider nicht, weiter geht’s.');
+    renderPlayers(); say_msg(cfg.players>1?`Leider nicht.`:'Leider nicht, weiter geht’s.');
     if(run.mode==='hearts' && run.hearts<=0) heartsHelp();
   }
   lock=false;
@@ -1675,7 +1701,7 @@ function renderHud(){
   if(run.mode==='time') parts.push(`<span class="chip" id="hudTime"></span><span class="chip">Runde ${run.round}</span>`);
   if(run.mode==='hearts') parts.push(`<span class="chip" aria-label="${run.hearts} Herzen">${'❤️'.repeat(Math.max(0,run.hearts))}${'🤍'.repeat(Math.max(0,TUNE.hearts-run.hearts))}</span>`);
   const j=jokers[cur]||0;
-  parts.push(`<button type="button" id="jokerBtn" class="${peek?'armed':''}" ${j>0?'':'disabled'} title="Einen Knopf anhören, ohne dass es als Versuch zählt">👂 Lauschi-Ohr${j>0?` ×${j}`:' (verbraucht)'}</button>`);
+  parts.push(`<button type="button" id="jokerBtn" class="${peek?'armed':''}" ${j>0?'':'disabled'} title="Einen Knopf anhören, ohne dass es als Versuch zählt">👂 Joker${j>0?`: ${j}× gratis ${sense()==='see'?'anschauen':'hinhören'}`:' verbraucht'}</button>`);
   h.innerHTML=parts.join('');
   document.getElementById('jokerBtn').onclick=toggleJoker;
   updTime();
@@ -1683,7 +1709,7 @@ function renderHud(){
 function toggleJoker(){
   if(lock||!cards.length||(jokers[cur]||0)<1) return;
   peek=!peek; renderHud();
-  if(peek){ say_msg(`👂 Lauschi-Ohr: Tippe auf einen Knopf, um ihn ${sense()==='see'?'anzuschauen':'anzuhören'}. Das zählt nicht als Versuch.`); lauschi('happy',sense()==='see'?'Psst! Ich zeig dir einen.':'Psst! Ich leih dir meine Ohren.'); }
+  if(peek){ say_msg(`👂 Joker: Tippe auf einen Knopf, um ihn ${sense()==='see'?'anzuschauen':'anzuhören'}. Das zählt nicht als Versuch.`); lauschi('happy',sense()==='see'?'Psst! Ich zeig dir einen.':'Psst! Ich leih dir meine Ohren.'); }
   else say_msg(turnText());
 }
 async function usePeek(i){
@@ -1975,9 +2001,9 @@ function refreshTiles(){
     document.getElementById('qsSub').textContent = tut ? 'Erste Runde: Lauschi zeigt dir, wie es geht' : '';
     document.getElementById('qsSub').hidden = !tut;
     tab.hidden = tut;
-    if(!tut){ const bits=[`👥 ${cfg.players}`,`🔘 ${cfg.pairs*2}`,`🎵 ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`];
-      if(cfg.mode==='time') bits.push('⏱️ Zeitjagd'); else if(cfg.mode==='hearts') bits.push('❤️ Herzen');
-      tab.textContent = bits.join(' · ');
+    if(!tut){ const bits=[`${cfg.players} Spieler`,`${cfg.pairs*2} Knöpfe`,cfg.pools.map(p=>POOLNAMES[p]).join(', ')];
+      if(cfg.mode==='time') bits.push('Zeitjagd'); else if(cfg.mode==='hearts') bits.push('Herzen');
+      tab.innerHTML = bits.map(b=>`<span class="qspill">${esc(b)}</span>`).join('');
       document.getElementById('qsBtn').setAttribute('aria-label',`Nochmal so spielen: ${cfg.players} Spieler, ${cfg.pairs*2} Knöpfe, ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`); }
     else document.getElementById('qsBtn').removeAttribute('aria-label'); }
   const di=dailyInfo(), sv=getDaily(), done=sv&&sv.date===di.key;
