@@ -2037,7 +2037,7 @@ function refreshTiles(){
   const jr=getJourney();
   document.getElementById('journeySub').textContent=`${JOURNEY.length} Welten · ${jr.filter(x=>x>0).length} von ${STATIONS.length} Stationen`;
   const al=ls.get('duetto_album',{});
-  document.getElementById('albumSub').textContent=`${BADGES.filter(b=>al[b[0]]).length} von ${BADGES.length} Abzeichen · ⭐ ${meta.stars}`;
+  document.getElementById('albumSub').textContent=`${BADGES.filter(b=>al[b[0]]).length} von ${BADGES.length} Abzeichen\u00a0· ⭐\u00a0${meta.stars}`; // 1.7.8: Stern und Zahl bleiben zusammen
 }
 document.getElementById('setup').addEventListener('click',()=>setTimeout(refreshTiles,0));
 function startFree(){ ctxMode={type:'free'}; cfg.sp=null; freeCfg=clone(cfg); saveCfg(); start(); }
