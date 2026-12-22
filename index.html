@@ -547,11 +547,20 @@
   .play.varbtn span{font-size:clamp(22px,4.4cqi,34px);font-weight:900}
   .play.varbtn small{font-size:clamp(14px,2.4cqi,18px);font-weight:700;margin-top:0}
   @media (prefers-color-scheme:dark){ .play.varbtn{color:#12171a;text-shadow:none} }
+  /* Version 1.7: Überschrift Tam-Tamm, „Nochmal so spielen“ mit Tabelle der letzten Einstellungen */
+  .tlight{font-weight:400}
+  .play small.qsintro{font-size:clamp(16px,3cqi,22px);font-weight:600;opacity:.92;margin:2px 0 10px}
+  .qstab{background:rgba(255,255,255,.13);border-radius:12px;overflow:hidden;text-align:left;margin-top:2px}
+  .qsrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:.4em .7em;font-size:clamp(18px,3.4cqi,26px)}
+  .qsrow+.qsrow{border-top:1px solid rgba(255,255,255,.25)}
+  .qstab{width:100%;box-sizing:border-box;align-self:stretch}
+  .play .qsrow span{font-size:inherit;opacity:.85;font-weight:600} .qsrow b{font-weight:800;text-align:right}
+  .play span#qsHead.again{font-size:clamp(26px,5.4cqi,42px)}
 </style>
 </head>
 <body>
 <header>
-  <h1><em style="font-style:normal;white-space:nowrap"><b class="t1">Tamm</b><b class="t2">Tamm</b></em></h1>
+  <h1><em style="font-style:normal;white-space:nowrap"><span class="t1 tlight">Tam-</span><b class="t2">Tamm</b></em></h1>
   <div class="players" id="players"></div>
 </header>
 <button id="appShare" type="button" aria-label="App teilen"><span aria-hidden="true">📤</span> App teilen</button>
@@ -601,11 +610,11 @@
 <div class="overlay" id="home">
   <div class="card big home">
     <div class="lauwear" id="homeLau" aria-hidden="true"></div>
-    <h2 class="hometitle"><b class="t1">Tamm</b><b class="t2">Tamm</b></h2>
+    <h2 class="hometitle"><span class="t1 tlight">Tam-</span><b class="t2">Tamm</b></h2>
     <p class="homesub">Spitz die Ohren!</p>
     <p class="daynote" id="dayNote"></p>
     <button type="button" class="play varbtn" id="customBtn"><span>⚙️ Spielvariante einstellen</span><small>Spieler, Knöpfe, Spielfeld, Schwierigkeit</small></button>
-    <button type="button" class="play" id="qsBtn"><span>▶ Spielen</span><small id="qsSub"></small></button>
+    <button type="button" class="play" id="qsBtn"><span id="qsHead">▶ Spielen</span><small id="qsSub"></small><div class="qstab" id="qsTab" hidden></div></button>
     <div class="modes">
       <button type="button" class="mode" id="dailyBtn"><i>📅</i><b>Tages-Rätsel</b><small id="dailySub"></small></button>
       <button type="button" class="mode" id="journeyBtn"><i>🗺️</i><b>Hörreise</b><small id="journeySub"></small></button>
@@ -1933,7 +1942,15 @@ function syncSetupUI(){
 }
 const tutPending=()=>!ls.get('duetto_tut',0) && !readDays();
 function refreshTiles(){
-  document.getElementById('qsSub').textContent= tutPending() ? 'Erste Runde: Lauschi zeigt dir, wie es geht' : 'wie beim letzten Mal: '+`${cfg.players} Spieler · ${cfg.pairs*2} Knöpfe · ${cfg.pools.map(p=>POOLNAMES[p]).join(', ')}`+(cfg.mode==='time'?' · ⏱️':cfg.mode==='hearts'?' · ❤️':'');
+  { const tut=tutPending(), tab=document.getElementById('qsTab');
+    document.getElementById('qsHead').textContent = tut ? '▶ Spielen' : '▶ Nochmal so spielen';
+    document.getElementById('qsHead').classList.toggle('again',!tut);
+    document.getElementById('qsSub').textContent = tut ? 'Erste Runde: Lauschi zeigt dir, wie es geht' : 'mit deinen Einstellungen vom letzten Mal:';
+    document.getElementById('qsSub').classList.toggle('qsintro',!tut);
+    tab.hidden = tut;
+    if(!tut){ const rows=[['Spieler',cfg.players],['Knöpfe',cfg.pairs*2],['Inhalt',cfg.pools.map(p=>POOLNAMES[p]).join(', ')]];
+      if(cfg.mode==='time') rows.push(['Modus','⏱️ Zeitjagd']); else if(cfg.mode==='hearts') rows.push(['Modus','❤️ Herzen']);
+      tab.innerHTML = rows.map(([k,v])=>`<div class="qsrow"><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join(''); } }
   const di=dailyInfo(), sv=getDaily(), done=sv&&sv.date===di.key;
   document.getElementById('dailyBtn').classList.toggle('done',!!done);
   document.getElementById('dailySub').textContent= done ? `✅ Nr. ${di.no} geschafft: ${'⭐'.repeat(sv.stars)} · ${sv.moves} Versuche` : `Nr. ${di.no} · heute neu, für alle gleich`;
